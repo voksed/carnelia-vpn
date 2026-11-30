@@ -55,7 +55,9 @@ object BypassProbe {
         val strategy: Strategy?,
         val detail: String,
         /** First desync strategy (TTL, urgent byte, record split) that also got through, when tried. */
-        val desync: DesyncStrategy? = null
+        val desync: DesyncStrategy? = null,
+        /** The system resolver gave no usable answer while DoH did, whatever else blocks the site. */
+        val dnsIssue: Boolean = false
     )
 
     data class Report(val sites: List<SiteResult>, val best: Strategy?, val bestDesync: DesyncStrategy? = null)
@@ -147,6 +149,11 @@ object BypassProbe {
     }
 
     internal fun probeHost(host: String): SiteResult {
+        val dnsIssue = systemAddresses(host).none { !isBogon(it) } && dohAddresses(host).isNotEmpty()
+        return probeHostInner(host).copy(dnsIssue = dnsIssue)
+    }
+
+    private fun probeHostInner(host: String): SiteResult {
         val systemIps = systemAddresses(host)
         val dohIps = dohAddresses(host)
         val systemUsable = systemIps.filterNot(::isBogon)

@@ -139,20 +139,24 @@ fun BlackWallScreen(onBack: () -> Unit) {
                 }
             }
             PrefsManager.setProbeDohNeeded(
-                context, report.sites.any { it.verdict == BypassProbe.Verdict.DNS_TAMPERED }
+                context, report.sites.any { it.verdict == BypassProbe.Verdict.DNS_TAMPERED || it.dnsIssue }
             )
             PrefsManager.setProbeBlockedHosts(
                 context, report.sites.filter { it.verdict == BypassProbe.Verdict.SNI_BLOCKED }.map { it.host }.toSet()
             )
             val best = report.best
             val bestDesync = report.bestDesync
-            if (best != null) {
-                PrefsManager.setProbedFragment(context, best.xrayLength, best.xrayInterval)
-                PrefsManager.setDesyncStrategy(context, "")
-                probeSummary = context.getString(R.string.xbw_probe_applied, best.label)
-            } else if (bestDesync != null) {
+            // The desync proxy sends the hello with the very code the test used, so a pass there is what
+            // serverless and hybrid mode will see. Xray fragments are only emulated by the test and did
+            // not hold up on real traffic, so desync wins whenever it passes; fragments stay saved for
+            // connections through a VPN server.
+            if (best != null) PrefsManager.setProbedFragment(context, best.xrayLength, best.xrayInterval)
+            if (bestDesync != null) {
                 PrefsManager.setDesyncStrategy(context, bestDesync.encode())
                 probeSummary = context.getString(R.string.xbw_probe_applied_desync, bestDesync.label)
+            } else if (best != null) {
+                PrefsManager.setDesyncStrategy(context, "")
+                probeSummary = context.getString(R.string.xbw_probe_applied, best.label)
             } else {
                 probeSummary = context.getString(R.string.xbw_probe_none)
             }

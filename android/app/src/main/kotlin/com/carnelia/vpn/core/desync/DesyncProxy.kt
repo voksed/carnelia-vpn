@@ -106,18 +106,27 @@ object DesyncProxy {
         }
     }
 
+    /**
+     * Connects to [host]: system resolver first, DNS over HTTPS when it gives no usable address (a typical
+     * censorship symptom) or none of its addresses connect. With [useDoh] set, DoH is tried first.
+     */
     private fun connect(host: String, port: Int): Socket? {
-        val candidates = LinkedHashSet<InetAddress>()
-        if (useDoh) BypassProbe.dohAddresses(host).forEach { runCatching { candidates += InetAddress.getByName(it) } }
-        runCatching { candidates += InetAddress.getAllByName(host) }
-        for (addr in candidates.take(3)) {
-            val s = Socket()
-            try {
-                s.tcpNoDelay = true
-                s.connect(InetSocketAddress(addr, port), CONNECT_TIMEOUT_MS)
-                return s
-            } catch (_: IOException) {
-                runCatching { s.close() }
+        val system = runCatching { InetAddress.getAllByName(host).toList() }.getOrDefault(emptyList())
+            .filter { it is java.net.Inet6Address || !BypassProbe.isBogon(it.hostAddress ?: "") }
+        val doh = lazy {
+            BypassProbe.dohAddresses(host).mapNotNull { runCatching { InetAddress.getByName(it) }.getOrNull() }
+        }
+        val order = if (useDoh) listOf(doh, lazyOf(system)) else listOf(lazyOf(system), doh)
+        for (source in order) {
+            for (addr in source.value.take(3)) {
+                val s = Socket()
+                try {
+                    s.tcpNoDelay = true
+                    s.connect(InetSocketAddress(addr, port), CONNECT_TIMEOUT_MS)
+                    return s
+                } catch (_: IOException) {
+                    runCatching { s.close() }
+                }
             }
         }
         return null
