@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # A throwaway key made in this run, only so the build can be signed. The real release key never
+      # leaves the maintainer's machine, so APKs from CI are for checking, not for distribution.
+      KEYSTORE_FILE: ci.jks
+      KEYSTORE_PASSWORD: ci-throwaway
+      KEY_ALIAS: ci
+      KEY_PASSWORD: ci-throwaway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Create a throwaway signing key
+        working-directory: android/app
+        run: >
+          keytool -genkeypair -noprompt -keystore "$KEYSTORE_FILE" -alias "$KEY_ALIAS"
+          -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD"
+          -keyalg RSA -keysize 2048 -validity 2 -dname "CN=CI"
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest
+      - name: Release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease
+      - name: Verify native cores
+        run: scripts/verify-native-libs.sh android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-ci-test-key-not-for-distribution
+          path: android/app/build/outputs/apk/release/*.apk

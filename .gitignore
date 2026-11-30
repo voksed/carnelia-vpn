@@ -34,3 +34,6 @@ releases/android/*.apk
 .*
 !.gitignore
 !.gitattributes
+# CI и шаблоны issue на GitHub читаются только из репозитория
+!/.github/
+!/.github/**

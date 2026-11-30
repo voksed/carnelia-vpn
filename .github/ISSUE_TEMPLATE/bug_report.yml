@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work in ChimeraWire
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Steps, in order. Which server or mode (VPN server, serverless Black Wall, split tunneling)?
+    validations:
+      required: true
+  - type: textarea
+    id: broken
+    attributes:
+      label: What broke?
+      description: What you expected and what happened instead. "Connects but nothing loads" and "does not connect" are different problems, please say which.
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / country (optional)
+      description: Helps to tell a network block from an app bug.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: In the app open Settings, then "Problem report", press "Copy" and paste here. Keys, UUIDs, passwords, IPs, domains and subscriptions are masked before it is shown.
+      render: text
+    validations:
+      required: true
