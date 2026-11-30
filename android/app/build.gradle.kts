@@ -143,7 +143,6 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
 
     // Tun2Socks bridge (used by XrayVpnProtocol and SingboxVpnProtocol)
-    implementation(files("libs/tun2socks.aar"))
 
     // Logging
     implementation("com.google.code.findbugs:jsr305:3.0.2")

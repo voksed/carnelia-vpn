@@ -408,7 +408,7 @@ class ChimeraVpnService : VpnService() {
 
             builder.addRoute("0.0.0.0", 0)
 
-            // IPv4-only routing: the tun2socks bridge forwards IPv4 exclusively.
+            // IPv4-only routing: the tunnel bridge is configured for IPv4 only.
             // Adding a ::/0 route would pull app IPv6 traffic into a tunnel that cannot
             // proxy it, producing high TX / near-zero RX. IPv6 is intentionally left
             // to the underlying network here.

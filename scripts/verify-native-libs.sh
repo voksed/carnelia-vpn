@@ -5,7 +5,7 @@ set -euo pipefail
 apk="${1:?apk path}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 libs="$root/android/app/src/main/jniLibs"
-required="libxray_core.so libsingbox.so libhysteria2.so libamneziawg.so libhev-socks5-tunnel.so libgojni.so"
+required="libxray_core.so libsingbox.so libhysteria2.so libamneziawg.so libhev-socks5-tunnel.so"
 
 listing="$(unzip -l "$apk")"
 for so in $required; do

@@ -26,8 +26,8 @@
 -keep class com.carnelia.vpn.core.VpnErrorCode { *; }
 -keep class com.carnelia.vpn.data.ServerRepository { *; }
 
-# Keep tun2socks/shadowsocks Go-JNI bridge classes (called from native Go code)
--keep class tun2socks.** { *; }
+# hev-socks5-tunnel registers its natives by class name in JNI_OnLoad
+-keep class hev.htproxy.TProxyService { *; }
 -keep class shadowsocks.** { *; }
 -keep class go.** { *; }
 

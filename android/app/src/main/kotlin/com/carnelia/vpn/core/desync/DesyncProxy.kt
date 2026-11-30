@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
  */
 object DesyncProxy {
 
-    const val PORT = 10812
+    const val PORT = 10816
     private const val CONNECT_TIMEOUT_MS = 6000
 
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "desync").apply { isDaemon = true } }

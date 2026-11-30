@@ -21,6 +21,8 @@ object XrayCoreManager {
     private var streamJob: kotlinx.coroutines.Job? = null
     private val xrayScope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
     const val LOCAL_PORT = 10808
+    /** SOCKS5 inbound the TUN bridge forwards to (TCP and UDP). */
+    const val LOCAL_SOCKS_PORT = 10814
     const val LOCAL_PASSWORD = "local-xray-bridge"
     const val LOCAL_METHOD = "chacha20-ietf-poly1305"
     const val LOCAL_HTTP_PORT = 10807  // localhost HTTP proxy for in-app diagnostics
@@ -167,7 +169,7 @@ object XrayCoreManager {
             put("log", JSONObject().put("loglevel", "warning"))
             put("dns", buildDns(context))
             put("inbounds", JSONArray().apply {
-                // SS inbound for tun2socks bridge
+                // Shadowsocks inbound on the local port, kept next to the SOCKS inbound the tunnel bridge uses
                 put(JSONObject().apply {
                     put("tag", TAG_PROXY)
                     put("port", LOCAL_PORT)
@@ -183,6 +185,7 @@ object XrayCoreManager {
                         put("destOverride", JSONArray().put("http").put("tls").put("quic"))
                     })
                 })
+                put(tunSocksInbound())
                 // Localhost HTTP proxy for in-app diagnostics
                 put(JSONObject().apply {
                     put("tag", "local_http")
@@ -312,6 +315,15 @@ object XrayCoreManager {
         return dns
     }
     
+    /** SOCKS5 inbound with UDP relay for the TUN bridge, sniffing the destination like the main inbound. */
+    private fun tunSocksInbound(): JSONObject = JSONObject()
+        .put("tag", "tun_socks")
+        .put("port", LOCAL_SOCKS_PORT)
+        .put("listen", "127.0.0.1")
+        .put("protocol", "socks")
+        .put("settings", JSONObject().put("auth", "noauth").put("udp", true).put("ip", "127.0.0.1"))
+        .put("sniffing", JSONObject().put("enabled", true).put("destOverride", JSONArray().put("http").put("tls").put("quic")))
+
     private fun buildInbounds(context: Context): JSONArray {
         val inbounds = JSONArray()
         
@@ -340,6 +352,7 @@ object XrayCoreManager {
         localInbound.put("sniffing", sniffing)
 
         inbounds.put(localInbound)
+        inbounds.put(tunSocksInbound())
 
         // 2. Localhost HTTP proxy for in-app diagnostics (fingerprint check, leak test)
         inbounds.put(JSONObject().apply {

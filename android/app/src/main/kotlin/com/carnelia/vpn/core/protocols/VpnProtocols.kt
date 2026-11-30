@@ -1,5 +1,6 @@
 package com.carnelia.vpn.core.protocols
 
+import com.carnelia.vpn.core.TunBridge
 import android.content.Context
 import com.carnelia.vpn.core.VpnErrorCode
 import com.carnelia.vpn.core.VpnServerConfig
@@ -8,8 +9,6 @@ import com.carnelia.vpn.core.XrayCoreManager
 import com.carnelia.vpn.utils.AppLogger
 import kotlinx.coroutines.*
 import org.json.JSONObject
-import tun2socks.Tun2socks
-import shadowsocks.Shadowsocks
 
 /**
  * Base VPN Protocol Interface
@@ -36,16 +35,15 @@ interface IVpnProtocol {
 
 /**
  * Xray Protocol (Process-based)
- * Uses external libxray_core.so process + Tun2Socks (Local bridge)
+ * Uses external libxray_core.so process + hev-socks5-tunnel (local bridge)
  */
 class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
     
     private var connectionState = ConnectionState.DISCONNECTED
     private var bytesSent = 0L
     private var bytesReceived = 0L
-    private var activeTunnel: tun2socks.Tunnel? = null
-    // Raw duplicate of the TUN fd handed to native tun2socks. detachFd() cleared its
-    // fdsan owner and the Go layer never closes it on disconnect, so it must be closed
+    // Raw duplicate of the TUN fd handed to the tunnel bridge. detachFd() cleared its
+    // fdsan owner and the bridge never closes a descriptor it was given, so it must be closed
     // here — otherwise the last TUN reference lingers, the system keeps the VpnService
     // bound, and tun0 plus the status-bar key stay up after disconnect.
     private var nativeTunFd: Int = -1
@@ -101,7 +99,7 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
     
     /**
      * Hot server switch: restarts Xray with a new config without tearing down the TUN interface.
-     * The tun2socks tunnel keeps running; only the upstream Xray process is replaced.
+     * The tunnel bridge keeps running; only the upstream Xray process is replaced.
      */
     suspend fun switchServer(config: VpnServerConfig) {
         updateConnectionState(ConnectionState.RECONNECTING)
@@ -141,8 +139,7 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
         isRunning = false
         updateConnectionState(ConnectionState.DISCONNECTING)
         try {
-            activeTunnel?.disconnect()
-            activeTunnel = null
+            TunBridge.stop()
             closeNativeTunFd()
             XrayCoreManager.stopCore()
         } catch(e: Exception) {
@@ -153,7 +150,7 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
     }
 
     /**
-     * Releases the duplicate TUN fd handed to native tun2socks. adoptFd takes ownership
+     * Releases the duplicate TUN fd handed to the tunnel bridge. adoptFd takes ownership
      * of the detached descriptor so close() drops the final reference to the TUN device.
      */
     private fun closeNativeTunFd() {
@@ -183,22 +180,9 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
         
         scope.launch {
             try {
-                AppLogger.log("XrayVpnProtocol: Connecting Tun2Socks to Local Xray Bridge...")
-                
-                // Config for Tun2Socks -> Localhost Xray Port
-                // Go/mobile shadowsocks client expects "method" as cipher field.
-                val jsonConfig = JSONObject()
-                jsonConfig.put("host", "127.0.0.1")
-                jsonConfig.put("port", XrayCoreManager.LOCAL_PORT)
-                jsonConfig.put("password", XrayCoreManager.LOCAL_PASSWORD)
-                jsonConfig.put("method", XrayCoreManager.LOCAL_METHOD)
-                
-                // Tun2Socks client
-                val client = Shadowsocks.newClientFromJSON(jsonConfig.toString())
+                AppLogger.log("XrayVpnProtocol: Connecting the tunnel to the local Xray SOCKS inbound...")
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
-                val tunnel = Tun2socks.connectShadowsocksTunnel(nativeTunFd.toLong(), client, true)
-
-                activeTunnel = tunnel
+                check(TunBridge.start(context, nativeTunFd, XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
                 AppLogger.log("XrayVpnProtocol: Tunnel Established!")
                 
                 // Stats loop
@@ -239,15 +223,14 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
 
 /**
  * Sing-box protocol — uses libsingbox.so for Hysteria2, TUIC, WireGuard, WARP, VLESS, VMess, Trojan, SS
- * Exposes SS:10811 for tun2socks (same bridge pattern as XrayVpnProtocol on :10808)
+ * Bridges sing-box through the local Xray SOCKS inbound (same pattern as XrayVpnProtocol)
  */
 class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
 
     private var connectionState = ConnectionState.DISCONNECTED
     private var bytesSent = 0L
     private var bytesReceived = 0L
-    private var activeTunnel: tun2socks.Tunnel? = null
-    // Detached TUN fd copy given to native tun2socks; closed on stop so tun0 tears down.
+    // Detached TUN fd copy given to the tunnel bridge; closed on stop so tun0 tears down.
     private var nativeTunFd: Int = -1
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private var isRunning = false
@@ -286,7 +269,7 @@ class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
                 }
                 if (!portReady) throw Exception("Sing-box SOCKS5 port ${com.carnelia.vpn.core.SingboxCoreManager.SOCKS5_PORT} not ready")
 
-                // Start Xray as SS:10808 → SOCKS5:10812 bridge (tun2socks → Xray → sing-box)
+                // Start Xray as SS:10808 → SOCKS5:10812 bridge (tunnel → Xray → sing-box)
                 AppLogger.log("SingboxVpnProtocol: Starting Xray SS bridge → sing-box :${com.carnelia.vpn.core.SingboxCoreManager.SOCKS5_PORT}...")
                 com.carnelia.vpn.core.XrayCoreManager.startCoreAsSocks5Bridge(context)
 
@@ -310,7 +293,7 @@ class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
         isRunning = false
         updateConnectionState(ConnectionState.DISCONNECTING)
         try {
-            activeTunnel?.disconnect(); activeTunnel = null
+            TunBridge.stop()
             closeNativeTunFd()
             com.carnelia.vpn.core.SingboxCoreManager.stopCore()
             com.carnelia.vpn.core.XrayCoreManager.stopCore()
@@ -334,16 +317,9 @@ class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
         if (!isRunning) return
         scope.launch {
             try {
-                AppLogger.log("SingboxVpnProtocol: Tun2Socks → Xray SS:${com.carnelia.vpn.core.XrayCoreManager.LOCAL_PORT} → sing-box SOCKS5:${com.carnelia.vpn.core.SingboxCoreManager.SOCKS5_PORT}")
-                val json = org.json.JSONObject().apply {
-                    put("host", "127.0.0.1")
-                    put("port", com.carnelia.vpn.core.XrayCoreManager.LOCAL_PORT)
-                    put("password", com.carnelia.vpn.core.XrayCoreManager.LOCAL_PASSWORD)
-                    put("method", com.carnelia.vpn.core.XrayCoreManager.LOCAL_METHOD)
-                }
-                val client = shadowsocks.Shadowsocks.newClientFromJSON(json.toString())
+                AppLogger.log("SingboxVpnProtocol: tunnel → Xray SOCKS:${com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT} → sing-box SOCKS5:${com.carnelia.vpn.core.SingboxCoreManager.SOCKS5_PORT}")
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
-                activeTunnel = Tun2socks.connectShadowsocksTunnel(nativeTunFd.toLong(), client, true)
+                check(TunBridge.start(context, nativeTunFd, com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
                 AppLogger.log("SingboxVpnProtocol: Tunnel established!")
 
                 // Hysteria2 (and TUIC/QUIC protocols) drop idle sessions after ~5-6 min.
@@ -391,15 +367,14 @@ class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
 /**
  * Hysteria2 protocol:
  *   Hysteria2 binary → SOCKS5 on :10810
- *   Xray (SS inbound :10808 → SOCKS5 outbound :10810) → Tun2Socks (same as other protocols)
+ *   Xray (SOCKS inbound :10814 → SOCKS5 outbound :10810) → tunnel bridge (same as other protocols)
  */
 class Hysteria2VpnProtocol(private val context: Context) : IVpnProtocol {
 
     private var connectionState = ConnectionState.DISCONNECTED
     private var bytesSent = 0L
     private var bytesReceived = 0L
-    private var activeTunnel: tun2socks.Tunnel? = null
-    // Detached TUN fd copy given to native tun2socks; closed on stop so tun0 tears down.
+    // Detached TUN fd copy given to the tunnel bridge; closed on stop so tun0 tears down.
     private var nativeTunFd: Int = -1
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private var isRunning = false
@@ -445,7 +420,7 @@ class Hysteria2VpnProtocol(private val context: Context) : IVpnProtocol {
         isRunning = false
         updateConnectionState(ConnectionState.DISCONNECTING)
         try {
-            activeTunnel?.disconnect(); activeTunnel = null
+            TunBridge.stop()
             closeNativeTunFd()
             com.carnelia.vpn.core.Hysteria2ProcessManager.stop()
             com.carnelia.vpn.core.XrayCoreManager.stopCore()
@@ -469,17 +444,10 @@ class Hysteria2VpnProtocol(private val context: Context) : IVpnProtocol {
         if (!isRunning) return
         scope.launch {
             try {
-                // Same as XrayVpnProtocol — tun2socks → local Xray SS :10808
-                val jsonConfig = org.json.JSONObject()
-                jsonConfig.put("host", "127.0.0.1")
-                jsonConfig.put("port", com.carnelia.vpn.core.XrayCoreManager.LOCAL_PORT)
-                jsonConfig.put("password", com.carnelia.vpn.core.XrayCoreManager.LOCAL_PASSWORD)
-                jsonConfig.put("method", com.carnelia.vpn.core.XrayCoreManager.LOCAL_METHOD)
-                val client = shadowsocks.Shadowsocks.newClientFromJSON(jsonConfig.toString())
+                // Same bridge as XrayVpnProtocol: tunnel → local Xray SOCKS inbound
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
-                val tunnel = Tun2socks.connectShadowsocksTunnel(nativeTunFd.toLong(), client, true)
-                activeTunnel = tunnel
-                AppLogger.log("Hysteria2VpnProtocol: Tun2Socks tunnel established!")
+                check(TunBridge.start(context, nativeTunFd, com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
+                AppLogger.log("Hysteria2VpnProtocol: tunnel established!")
                 // Stats
                 val uid = android.os.Process.myUid()
                 while (isRunning) {
