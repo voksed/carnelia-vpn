@@ -281,7 +281,11 @@ class ChimeraVpnService : VpnService() {
                 ConnectionState.CONNECTED -> {
                     // Start measuring session duration
                     connectionStartTime.set(System.currentTimeMillis())
-                    establishVpnInterface()
+                    // A reconnect or server switch only restarts the core: the TUN and its bridge keep
+                    // running, and rebuilding them would leave a window without the tunnel.
+                    if (currentInterface == null || !com.carnelia.vpn.core.TunBridge.isRunning) {
+                        establishVpnInterface()
+                    }
                     // Dual Network (WiFi + Mobile boost)
                     dualNetworkManager.start()
                     if (dualNetworkManager.isDualActive()) {

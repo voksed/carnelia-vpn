@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.NetworkCapabilities
 import android.os.Build
 import com.carnelia.vpn.service.ChimeraVpnService
 import com.carnelia.vpn.utils.AppLogger
@@ -26,7 +25,9 @@ object NetworkChangeWatcher {
     private const val CHANNEL_ID = "network_change"
     private const val NOTIFICATION_ID = 9002
     private var registered = false
-    private var lastNetworkKey: String? = null
+    /** Handle of the last default network; every new connection gets a new one, even on the same Wi-Fi. */
+    private var lastNetwork: Long? = null
+    private var lost = false
 
     fun register(context: Context) {
         if (registered) return
@@ -34,31 +35,30 @@ object NetworkChangeWatcher {
         val appContext = context.applicationContext
         val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return
 
-        // registerDefaultNetworkCallback (а не generic-запрос по capability!) — только так
-        // приходит onAvailable именно при смене СИСТЕМНОЙ дефолтной сети (Wi-Fi -> мобильная
-        // и обратно). Generic-запрос по NET_CAPABILITY_INTERNET не всплывает в таких случаях,
-        // если сеть, ставшая новой дефолтной, уже была "видна" системе и её capabilities не менялись.
+        // The default-network callback follows the system's default network (Wi-Fi <-> mobile and back).
+        // The app is excluded from its own VPN, so what it sees here is the physical network.
         cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                onNetworkPotentiallyChanged(appContext)
+                onDefaultNetwork(appContext, network.networkHandle)
             }
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                onNetworkPotentiallyChanged(appContext)
+            override fun onLost(network: Network) {
+                if (network.networkHandle == lastNetwork) lost = true
             }
         })
         AppLogger.log("NetworkChangeWatcher: наблюдение запущено")
     }
 
-    private fun onNetworkPotentiallyChanged(context: Context) {
-        val key = NetworkUtils.currentNetworkKey(context)
-        if (key == lastNetworkKey) return
-        val previous = lastNetworkKey
-        lastNetworkKey = key
-        if (previous == null) return // первый запуск — не считаем сменой сети
+    private fun onDefaultNetwork(context: Context, handle: Long) {
+        val previous = lastNetwork
+        val wasLost = lost
+        lastNetwork = handle
+        lost = false
+        if (previous == null) return // first callback after registration is not a change
+        if (previous == handle && !wasLost) return
 
         if (VpnGlobalState.connectionState.value != ConnectionState.CONNECTED) return
 
-        AppLogger.log("NetworkChangeWatcher: сеть изменилась ($previous → $key) — бесшовный reconnect")
+        AppLogger.log("NetworkChangeWatcher: сеть сменилась (${NetworkUtils.currentNetworkKey(context)}) — бесшовный reconnect")
         val intent = Intent(context, ChimeraVpnService::class.java).apply {
             action = ChimeraVpnService.ACTION_NETWORK_RECONNECT
         }

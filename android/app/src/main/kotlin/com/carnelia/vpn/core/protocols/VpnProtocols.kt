@@ -181,6 +181,8 @@ class XrayVpnProtocol(private val context: Context) : IVpnProtocol {
         scope.launch {
             try {
                 AppLogger.log("XrayVpnProtocol: Connecting the tunnel to the local Xray SOCKS inbound...")
+                TunBridge.stop()
+                closeNativeTunFd()
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
                 check(TunBridge.start(context, nativeTunFd, XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
                 AppLogger.log("XrayVpnProtocol: Tunnel Established!")
@@ -318,6 +320,8 @@ class SingboxVpnProtocol(private val context: Context) : IVpnProtocol {
         scope.launch {
             try {
                 AppLogger.log("SingboxVpnProtocol: tunnel → Xray SOCKS:${com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT} → sing-box SOCKS5:${com.carnelia.vpn.core.SingboxCoreManager.SOCKS5_PORT}")
+                TunBridge.stop()
+                closeNativeTunFd()
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
                 check(TunBridge.start(context, nativeTunFd, com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
                 AppLogger.log("SingboxVpnProtocol: Tunnel established!")
@@ -445,6 +449,8 @@ class Hysteria2VpnProtocol(private val context: Context) : IVpnProtocol {
         scope.launch {
             try {
                 // Same bridge as XrayVpnProtocol: tunnel → local Xray SOCKS inbound
+                TunBridge.stop()
+                closeNativeTunFd()
                 nativeTunFd = android.os.ParcelFileDescriptor.dup(fileDescriptor.fileDescriptor).detachFd()
                 check(TunBridge.start(context, nativeTunFd, com.carnelia.vpn.core.XrayCoreManager.LOCAL_SOCKS_PORT)) { "tunnel bridge did not start" }
                 AppLogger.log("Hysteria2VpnProtocol: tunnel established!")

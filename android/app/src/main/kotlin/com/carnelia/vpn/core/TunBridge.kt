@@ -34,6 +34,8 @@ object TunBridge {
             """.trimIndent() + "\n"
         )
         return try {
+            // The library ignores a start while a session runs, so an interface rebuild stops it first.
+            if (service.TProxyIsRunning()) service.TProxyStopService()
             val started = service.TProxyStartService(config.absolutePath, tunFd)
             AppLogger.log("TunBridge: started=$started, SOCKS5 127.0.0.1:$socksPort, MTU $mtu")
             started
