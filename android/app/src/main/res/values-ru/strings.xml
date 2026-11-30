@@ -921,4 +921,11 @@ Android: %2$s
     <string name="share_app">Поделиться приложением</string>
     <string name="share_app_note">Отправляет установленный APK. Сборка только для arm64-v8a: ставится на 64-битные ARM-телефоны и планшеты.</string>
     <string name="share_app_split">Эта установка разбита на части и не может быть отправлена одним файлом.</string>
+    <string name="hy_title">Гибридный режим</string>
+    <string name="hy_desc">Сайты из списка идут напрямую с обходом DPI, остальное через ваш VPN-сервер.</string>
+    <string name="hy_hint">Сайты (по одному в строке)</string>
+    <string name="hy_add_tiktok">Добавить TikTok</string>
+    <string name="hy_from_test">Из последнего теста</string>
+    <string name="hy_no_test">В последнем тесте нет заблокированных сайтов</string>
+    <string name="hy_apply_note">Применяется при следующем подключении. Нужен выбранный VPN-сервер.</string>
 </resources>

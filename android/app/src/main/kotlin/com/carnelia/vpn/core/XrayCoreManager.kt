@@ -29,6 +29,7 @@ object XrayCoreManager {
     private const val TAG_DIRECT = "direct"
     /** Freedom outbound that fragments the TLS hello; other outbounds dial through it via sockopt.dialerProxy. */
     const val TAG_FRAG_DIALER = "frag_dialer"
+    private const val TAG_HYBRID = "hybrid_direct"
     private const val TAG_BLOCKED = "blocked"
 
     /** uTLS ClientHello-профиль по умолчанию (chrome/firefox/...), настраивается в Settings. */
@@ -274,7 +275,7 @@ object XrayCoreManager {
         root.put("outbounds", buildOutbounds(context, vpnConfig))
         
         // Routing
-        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig)))
+        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig), hybridDomains = hybridDomains(context, vpnConfig)))
 
         return root
     }
@@ -462,6 +463,15 @@ object XrayCoreManager {
         outbounds.put(realOutbound)
 
         addFragmentDialerIfUsed(context, outbounds)
+        if (hybridDomains(context, vpnConfig).isNotEmpty()) {
+            // Sites on the hybrid list leave the phone directly, with the TLS hello fragmented.
+            outbounds.put(
+                JSONObject()
+                    .put("tag", TAG_HYBRID)
+                    .put("protocol", "freedom")
+                    .put("settings", JSONObject().put("domainStrategy", "UseIP").put("fragment", fragmentSettings(context)))
+            )
+        }
 
         // 3. Direct
         val direct = JSONObject()
@@ -485,7 +495,13 @@ object XrayCoreManager {
         vpnConfig.protocol == VpnProtocol.FREEDOM || BlackWallEngine.isEnabled(context) ||
             PrefsManager.isFragmentationEnabled(context)
 
-    private fun buildRouting(context: Context, blockQuic: Boolean = false): JSONObject {
+    /** Hybrid list, active only with a real server (serverless mode already sends everything direct). */
+    private fun hybridDomains(context: Context, vpnConfig: VpnServerConfig): List<String> {
+        if (vpnConfig.protocol == VpnProtocol.FREEDOM || !PrefsManager.isHybridEnabled(context)) return emptyList()
+        return HybridRouting.parseDomains(PrefsManager.getHybridDomains(context))
+    }
+
+    private fun buildRouting(context: Context, blockQuic: Boolean = false, hybridDomains: List<String> = emptyList()): JSONObject {
         val routing = JSONObject()
         
         // Domain Strategy
@@ -509,6 +525,14 @@ object XrayCoreManager {
                 .put("network", "udp")
                 .put("port", "443")
                 .put("outboundTag", TAG_BLOCKED))
+        }
+
+        // Hybrid: QUIC to these sites is dropped (the fragmenter cannot reach it), then the sites go direct.
+        if (hybridDomains.isNotEmpty()) {
+            val rules1 = JSONArray().apply { HybridRouting.toXrayRules(hybridDomains).forEach { put(it) } }
+            rules.put(JSONObject().put("type", "field").put("domain", rules1).put("network", "udp").put("port", "443").put("outboundTag", TAG_BLOCKED))
+            rules.put(JSONObject().put("type", "field").put("domain", rules1).put("outboundTag", TAG_HYBRID))
+            AppLogger.log("Hybrid: ${hybridDomains.size} domains go direct with TLS desync")
         }
 
         // Private IP Bypass (hardcoded ranges, no geo files needed)

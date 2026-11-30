@@ -919,4 +919,11 @@ Last Error: %5$s
     <string name="share_app">Share the app</string>
     <string name="share_app_note">Sends the installed APK. It is built for arm64-v8a only, so it installs on 64-bit ARM phones and tablets.</string>
     <string name="share_app_split">This installation is split into parts and cannot be shared as one file.</string>
+    <string name="hy_title">Hybrid mode</string>
+    <string name="hy_desc">Listed sites go straight out with TLS desync, everything else uses your VPN server.</string>
+    <string name="hy_hint">Sites (one per line)</string>
+    <string name="hy_add_tiktok">Add TikTok</string>
+    <string name="hy_from_test">From last test</string>
+    <string name="hy_no_test">No blocked sites in the last test</string>
+    <string name="hy_apply_note">Applies on the next connection. Needs a VPN server selected.</string>
 </resources>

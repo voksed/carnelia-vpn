@@ -919,4 +919,11 @@ Android: %2$s
     <string name="share_app">مشاركة التطبيق</string>
     <string name="share_app_note">يرسل ملف APK المثبّت. مبني لمعمارية arm64-v8a فقط، لذا يُثبَّت على هواتف وأجهزة لوحية ARM بـ64 بت.</string>
     <string name="share_app_split">هذا التثبيت مقسّم إلى أجزاء ولا يمكن مشاركته كملف واحد.</string>
+    <string name="hy_title">الوضع الهجين</string>
+    <string name="hy_desc">المواقع في القائمة تخرج مباشرة مع إزالة تزامن TLS، وبقية الحركة عبر خادم VPN.</string>
+    <string name="hy_hint">المواقع (واحد في كل سطر)</string>
+    <string name="hy_add_tiktok">إضافة TikTok</string>
+    <string name="hy_from_test">من آخر اختبار</string>
+    <string name="hy_no_test">لا مواقع محجوبة في آخر اختبار</string>
+    <string name="hy_apply_note">يُطبَّق عند الاتصال التالي. يتطلب اختيار خادم VPN.</string>
 </resources>

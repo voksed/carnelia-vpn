@@ -919,4 +919,11 @@ Android：%2$s
     <string name="share_app">分享应用</string>
     <string name="share_app_note">发送已安装的 APK。仅为 arm64-v8a 构建，可安装在 64 位 ARM 手机和平板上。</string>
     <string name="share_app_split">此安装被拆分为多个部分，无法作为单个文件分享。</string>
+    <string name="hy_title">混合模式</string>
+    <string name="hy_desc">名单内的网站直连并使用 TLS 去同步，其余流量走你的 VPN 服务器。</string>
+    <string name="hy_hint">网站（每行一个）</string>
+    <string name="hy_add_tiktok">添加 TikTok</string>
+    <string name="hy_from_test">来自上次检测</string>
+    <string name="hy_no_test">上次检测中没有被封锁的网站</string>
+    <string name="hy_apply_note">下次连接时生效。需要选择 VPN 服务器。</string>
 </resources>

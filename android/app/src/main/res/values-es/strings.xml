@@ -919,4 +919,11 @@ Región: %4$s
     <string name="share_app">Compartir la app</string>
     <string name="share_app_note">Envía el APK instalado. Está compilado solo para arm64-v8a, así que se instala en móviles y tabletas ARM de 64 bits.</string>
     <string name="share_app_split">Esta instalación está dividida en partes y no se puede compartir como un solo archivo.</string>
+    <string name="hy_title">Modo híbrido</string>
+    <string name="hy_desc">Los sitios de la lista salen directos con desincronización TLS; el resto usa tu servidor VPN.</string>
+    <string name="hy_hint">Sitios (uno por línea)</string>
+    <string name="hy_add_tiktok">Añadir TikTok</string>
+    <string name="hy_from_test">Del último test</string>
+    <string name="hy_no_test">No hay sitios bloqueados en el último test</string>
+    <string name="hy_apply_note">Se aplica en la próxima conexión. Requiere un servidor VPN seleccionado.</string>
 </resources>

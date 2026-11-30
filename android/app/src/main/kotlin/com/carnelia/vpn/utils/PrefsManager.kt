@@ -48,6 +48,16 @@ object PrefsManager {
     fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         getPrefs(context).unregisterOnSharedPreferenceChangeListener(listener)
 
+    // Hybrid mode: listed domains go direct with desync, the rest through the VPN server.
+    fun isHybridEnabled(context: Context): Boolean = getPrefs(context).getBoolean("hybrid_enabled", false)
+    fun setHybridEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean("hybrid_enabled", enabled).apply()
+    fun getHybridDomains(context: Context): String = getPrefs(context).getString("hybrid_domains", "") ?: ""
+    fun setHybridDomains(context: Context, domains: String) = getPrefs(context).edit().putString("hybrid_domains", domains).apply()
+
+    // Hosts the last block test found blocked by SNI, used to fill the hybrid list.
+    fun getProbeBlockedHosts(context: Context): Set<String> = getPrefs(context).getStringSet("bypass_probe_blocked", emptySet()) ?: emptySet()
+    fun setProbeBlockedHosts(context: Context, hosts: Set<String>) = getPrefs(context).edit().putStringSet("bypass_probe_blocked", hosts).apply()
+
     // New Features
     fun isNetShieldEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_NET_SHIELD, true) // Default On
     fun setNetShieldEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean(KEY_NET_SHIELD, enabled).apply()

@@ -35,6 +35,7 @@ import com.carnelia.vpn.R
 import com.carnelia.vpn.core.BlackWallEngine
 import com.carnelia.vpn.core.BlackWallEngine.StealthLevel
 import com.carnelia.vpn.core.BypassProbe
+import com.carnelia.vpn.core.HybridRouting
 import com.carnelia.vpn.core.ConnectionState
 import com.carnelia.vpn.core.VpnGlobalState
 import com.carnelia.vpn.core.VpnProtocol
@@ -101,6 +102,13 @@ fun BlackWallScreen(onBack: () -> Unit) {
         }
     }
 
+    var hybridEnabled by remember { mutableStateOf(PrefsManager.isHybridEnabled(context)) }
+    var hybridText by remember { mutableStateOf(PrefsManager.getHybridDomains(context)) }
+    fun saveHybrid(text: String) {
+        hybridText = text
+        PrefsManager.setHybridDomains(context, text)
+    }
+
     // Block detection: local DNS/TCP/TLS probe that tunes the fragmentation.
     val scope = rememberCoroutineScope()
     var probing by remember { mutableStateOf(false) }
@@ -131,6 +139,9 @@ fun BlackWallScreen(onBack: () -> Unit) {
             }
             PrefsManager.setProbeDohNeeded(
                 context, report.sites.any { it.verdict == BypassProbe.Verdict.DNS_TAMPERED }
+            )
+            PrefsManager.setProbeBlockedHosts(
+                context, report.sites.filter { it.verdict == BypassProbe.Verdict.SNI_BLOCKED }.map { it.host }.toSet()
             )
             val best = report.best
             if (best != null) {
@@ -365,6 +376,72 @@ fun BlackWallScreen(onBack: () -> Unit) {
                     probeResults.sortedBy { it.host }.forEach { ProbeResultRow(it) }
                     probeSummary?.let {
                         Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+
+            // ── Hybrid mode card ──────────────────────────────────────────────
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.hy_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                stringResource(R.string.hy_desc),
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 18.sp
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = hybridEnabled,
+                            onCheckedChange = {
+                                hybridEnabled = it
+                                PrefsManager.setHybridEnabled(context, it)
+                            }
+                        )
+                    }
+                    if (hybridEnabled) {
+                        OutlinedTextField(
+                            value = hybridText,
+                            onValueChange = { saveHybrid(it) },
+                            label = { Text(stringResource(R.string.hy_hint)) },
+                            minLines = 3,
+                            maxLines = 8,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            FilterChip(
+                                selected = false,
+                                onClick = { saveHybrid(HybridRouting.merge(hybridText, HybridRouting.TIKTOK_PRESET)) },
+                                label = { Text(stringResource(R.string.hy_add_tiktok)) }
+                            )
+                            FilterChip(
+                                selected = false,
+                                onClick = {
+                                    val found = PrefsManager.getProbeBlockedHosts(context)
+                                    if (found.isEmpty()) {
+                                        Toast.makeText(context, context.getString(R.string.hy_no_test), Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        saveHybrid(HybridRouting.merge(hybridText, found))
+                                    }
+                                },
+                                label = { Text(stringResource(R.string.hy_from_test)) }
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.hy_apply_note),
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
