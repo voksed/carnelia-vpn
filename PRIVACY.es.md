@@ -80,12 +80,6 @@ La función de falseo de GPS cambia las coordenadas que Android comunica a las a
 
 ---
 
-## Chat P2P
-
-El chat P2P opcional funciona sobre la Mainline DHT pública (la red BitTorrent) con cifrado de extremo a extremo. No hay ningún servidor de chat nuestro; los mensajes se intercambian directamente entre pares. No podemos leerlos, almacenarlos ni retransmitirlos.
-
----
-
 ## Menores
 
 La app no está destinada a menores de 13 años. No recopilamos ningún dato, tampoco de menores.

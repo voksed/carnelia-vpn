@@ -57,7 +57,6 @@ Import via `vless://` `vmess://` `ss://` `trojan://` `wireguard://` `hysteria2:/
 - Statistiques de trafic en temps réel, graphique et carte ; journaux du cœur dans l'appli
 - **Tools Hub :** Audit DNS, Test de fuite, Inspecteur de paquets, Traceur de route, Inspecteur TLS, Vérification d'empreinte, Scanner de ports, terminal intégré, détection root/émulateur
 - **Confidentialité :** 🆘 Panic (déconnexion instantanée + effacement des journaux), 🎭 déguisement d'icône (Calculatrice / Notes), falsification GPS
-- **Chat P2P** via la Mainline DHT publique (réseau BitTorrent) — sans serveur propre
 - **6 langues :** English, Русский, Español, 中文, العربية, Français
 
 ---

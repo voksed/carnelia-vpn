@@ -78,12 +78,6 @@ La fonction de falsification GPS modifie les coordonnées qu'Android communique 
 
 ---
 
-## Chat P2P
-
-Le chat P2P facultatif fonctionne sur la Mainline DHT publique (le réseau BitTorrent) avec un chiffrement de bout en bout. Nous n'avons aucun serveur de chat ; les messages sont échangés directement entre pairs. Nous ne pouvons ni les lire, ni les stocker, ni les relayer.
-
----
-
 ## Enfants
 
 L'appli n'est pas destinée aux personnes de moins de 13 ans. Nous ne collectons aucune donnée, y compris auprès des enfants.

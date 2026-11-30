@@ -35,13 +35,6 @@ import com.carnelia.vpn.R
 import com.carnelia.vpn.core.BlackWallEngine
 import com.carnelia.vpn.core.BlackWallEngine.StealthLevel
 import com.carnelia.vpn.core.BypassProbe
-import com.carnelia.vpn.core.StrategyShare
-import com.journeyapps.barcodescanner.BarcodeEncoder
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
-import com.google.zxing.BarcodeFormat
-import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.asImageBitmap
 import com.carnelia.vpn.core.ConnectionState
 import com.carnelia.vpn.core.VpnGlobalState
 import com.carnelia.vpn.core.VpnProtocol
@@ -59,7 +52,7 @@ class BlackWallActivity : ComponentActivity() {
         val themeIndex = PrefsManager.getThemeIndex(this)
         setContent {
             ChimeraTheme(themeIndex = themeIndex) {
-                BlackWallScreen(onBack = { finish() }, initialLink = intent?.data?.toString())
+                BlackWallScreen(onBack = { finish() })
             }
         }
     }
@@ -67,7 +60,7 @@ class BlackWallActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BlackWallScreen(onBack: () -> Unit, initialLink: String? = null) {
+fun BlackWallScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(BlackWallEngine.isEnabled(context)) }
     var level   by remember { mutableStateOf(BlackWallEngine.getLevel(context)) }
@@ -149,41 +142,6 @@ fun BlackWallScreen(onBack: () -> Unit, initialLink: String? = null) {
             probing = false
         }
     }
-
-    // Strategy exchange: a strategy is three numbers in a link; it is always previewed before applying.
-    var importText by remember { mutableStateOf("") }
-    var pending by remember { mutableStateOf<StrategyShare.Strategy?>(null) }
-    var showQr by remember { mutableStateOf(false) }
-    fun currentStrategy(): StrategyShare.Strategy? {
-        val length = PrefsManager.getProbedFragmentLength(context)
-        if (length.isEmpty()) return null
-        return StrategyShare.Strategy(length, PrefsManager.getProbedFragmentInterval(context).ifEmpty { "10-20" },
-            PrefsManager.isProbeDohNeeded(context))
-    }
-    fun previewLink(text: String) {
-        val parsed = StrategyShare.parse(text)
-        if (parsed == null) Toast.makeText(context, context.getString(R.string.share_invalid), Toast.LENGTH_SHORT).show()
-        else pending = parsed
-    }
-    LaunchedEffect(initialLink) { initialLink?.let { previewLink(it) } }
-    val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
-        result.contents?.let { previewLink(it) }
-    }
-
-    StrategyDialogs(
-        pending = pending,
-        showQr = showQr,
-        qrLink = currentStrategy()?.let { StrategyShare.toLink(it) },
-        onApply = { st ->
-            PrefsManager.setProbedFragment(context, st.length, st.interval)
-            PrefsManager.setProbeDohNeeded(context, st.doh)
-            pending = null
-            importText = ""
-            Toast.makeText(context, context.getString(R.string.share_applied), Toast.LENGTH_SHORT).show()
-        },
-        onDismissPending = { pending = null },
-        onDismissQr = { showQr = false }
-    )
 
     Scaffold(
         topBar = {
@@ -411,68 +369,6 @@ fun BlackWallScreen(onBack: () -> Unit, initialLink: String? = null) {
                 }
             }
 
-            // ── Strategy exchange card ────────────────────────────────────────
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.share_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        stringResource(R.string.share_desc),
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 18.sp
-                    )
-                    val mine = currentStrategy()
-                    if (mine == null) {
-                        Text(stringResource(R.string.share_none), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
-                            enabled = mine != null,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                val send = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, StrategyShare.toLink(mine!!))
-                                }
-                                context.startActivity(Intent.createChooser(send, null))
-                            }
-                        ) { Text(stringResource(R.string.share_link)) }
-                        OutlinedButton(
-                            enabled = mine != null,
-                            modifier = Modifier.weight(1f),
-                            onClick = { showQr = true }
-                        ) { Text(stringResource(R.string.share_qr)) }
-                    }
-                    OutlinedTextField(
-                        value = importText,
-                        onValueChange = { importText = it },
-                        label = { Text(stringResource(R.string.share_import_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            enabled = importText.isNotBlank(),
-                            modifier = Modifier.weight(1f),
-                            onClick = { previewLink(importText) }
-                        ) { Text(stringResource(R.string.share_import)) }
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                scanLauncher.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false))
-                            }
-                        ) { Text(stringResource(R.string.share_scan)) }
-                    }
-                }
-            }
-
             // ── Info card ─────////////////////////////////////////////////////
             Card(
                 colors = CardDefaults.cardColors(
@@ -532,48 +428,5 @@ private fun ProbeResultRow(site: BypassProbe.SiteResult) {
             Text(site.detail, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(verdictRes), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = color)
-    }
-}
-
-@Composable
-private fun StrategyDialogs(
-    pending: StrategyShare.Strategy?,
-    showQr: Boolean,
-    qrLink: String?,
-    onApply: (StrategyShare.Strategy) -> Unit,
-    onDismissPending: () -> Unit,
-    onDismissQr: () -> Unit
-) {
-    if (pending != null) {
-        AlertDialog(
-            onDismissRequest = onDismissPending,
-            title = { Text(stringResource(R.string.share_preview_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.share_preview_body,
-                        pending.length, pending.interval,
-                        stringResource(if (pending.doh) R.string.share_on else R.string.share_off)
-                    )
-                )
-            },
-            confirmButton = { TextButton(onClick = { onApply(pending) }) { Text(stringResource(R.string.share_apply)) } },
-            dismissButton = { TextButton(onClick = onDismissPending) { Text(stringResource(R.string.share_cancel)) } }
-        )
-    }
-    if (showQr && qrLink != null) {
-        val bitmap = remember(qrLink) { BarcodeEncoder().encodeBitmap(qrLink, BarcodeFormat.QR_CODE, 600, 600) }
-        AlertDialog(
-            onDismissRequest = onDismissQr,
-            title = { Text(stringResource(R.string.share_qr)) },
-            text = {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f)
-                )
-            },
-            confirmButton = { TextButton(onClick = onDismissQr) { Text(stringResource(R.string.share_cancel)) } }
-        )
     }
 }

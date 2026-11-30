@@ -275,17 +275,9 @@
 
         <activity
             android:name=".BlackWallActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.ChimeraWire"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize">
-            <!-- chimerawire://strategy links only carry fragment numbers and are previewed before use -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="chimerawire" android:host="strategy" />
-            </intent-filter>
-        </activity>
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
 
         <activity
             android:name=".PrivacyPolicyActivity"
@@ -355,12 +347,6 @@
             android:theme="@style/Theme.ChimeraWire"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
 
-        <activity
-            android:name=".ChatActivity"
-            android:exported="false"
-            android:theme="@style/Theme.ChimeraWire"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
-
         <service
             android:name=".service.GeoSpoofService"
             android:exported="false"
@@ -380,12 +366,6 @@
         <!-- v2.4.0: Network Boost service (WiFi + Mobile standalone) -->
         <service
             android:name=".service.NetworkBoostService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
-
-        <!-- P2P-чат: DHT-обнаружение пиров + прямой UDP-обмен сообщениями -->
-        <service
-            android:name=".service.ChatService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 

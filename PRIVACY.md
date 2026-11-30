@@ -80,12 +80,6 @@ The GPS spoofing feature changes the coordinates Android reports to apps. It wor
 
 ---
 
-## P2P chat
-
-The optional P2P chat runs over the public Mainline DHT (the BitTorrent network) with end-to-end encryption. There is no chat server of ours; messages are exchanged directly between peers. We cannot read, store, or relay them.
-
----
-
 ## Children
 
 The app is not intended for anyone under 13. We collect no data, including from children.
