@@ -904,4 +904,26 @@ Región: %4$s
     <string name="xbw_verdict_ip">IP bloqueada</string>
     <string name="xbw_verdict_sni">SNI bloqueado</string>
     <string name="xbw_verdict_unreachable">Inaccesible</string>
+    <string name="report_title">Informe del problema</string>
+    <string name="report_masked_note">Claves, UUID, contraseñas, IP, dominios, enlaces y suscripciones están ocultos. Revisa el texto y cópialo o compártelo.</string>
+    <string name="report_copy">Copiar</string>
+    <string name="report_copied">Informe copiado</string>
+    <string name="report_share">Compartir</string>
+    <string name="report_open_issues">Abrir incidencia en GitHub</string>
+    <string name="doc_run">¿Por qué no conecta?</string>
+    <string name="doc_running">Comprobando…</string>
+    <string name="doc_all_ok">Todas las etapas funcionan. Si una app sigue fallando, el problema está en esa app o en su servidor.</string>
+    <string name="doc_stage_network">Red</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">Puerto del servidor</string>
+    <string name="doc_stage_tls">Handshake TLS</string>
+    <string name="doc_stage_core">Núcleo VPN</string>
+    <string name="doc_stage_data">Datos por el túnel</string>
+    <string name="doc_hint_network">No hay internet en esta red o un portal cautivo lo bloquea. Abre el navegador e inicia sesión en el Wi-Fi.</string>
+    <string name="doc_hint_dns">Las respuestas DNS faltan o son falsas. Cambia el DNS o ejecuta la prueba de bloqueos de Black Wall: puede activar DNS sobre HTTPS.</string>
+    <string name="doc_hint_server">El puerto del servidor no responde. El servidor está caído, el puerto es incorrecto o su IP está bloqueada.</string>
+    <string name="doc_hint_tls">El puerto está abierto pero el handshake TLS falla: lo corta el DPI. Prueba la fragmentación de Black Wall u otro servidor.</string>
+    <string name="doc_hint_core">Falta un núcleo VPN o no arrancó. Mira el error de arriba e infórmalo.</string>
+    <string name="doc_hint_data">Conectado, pero la transferencia no se completa. Prueba otro servidor o proveedor.</string>
+    <string name="doc_hint_cutoff">Conectado, pero los datos se detienen tras unos 16 KB. Parece una limitación de hosting extranjero (Hetzner, DigitalOcean, Vultr, OVH): usa un servidor de otro proveedor u otro puerto.</string>
 </resources>

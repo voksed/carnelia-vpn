@@ -904,4 +904,26 @@ Android：%2$s
     <string name="xbw_verdict_ip">IP 被封</string>
     <string name="xbw_verdict_sni">SNI 被封</string>
     <string name="xbw_verdict_unreachable">无法访问</string>
+    <string name="report_title">问题报告</string>
+    <string name="report_masked_note">密钥、UUID、密码、IP、域名、链接和订阅均已隐藏。请检查内容后复制或分享。</string>
+    <string name="report_copy">复制</string>
+    <string name="report_copied">报告已复制</string>
+    <string name="report_share">分享</string>
+    <string name="report_open_issues">打开 GitHub Issues</string>
+    <string name="doc_run">为什么连不上？</string>
+    <string name="doc_running">检查中…</string>
+    <string name="doc_all_ok">所有环节正常。如果某个应用仍然失败，问题出在该应用或其服务器。</string>
+    <string name="doc_stage_network">网络</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">服务器端口</string>
+    <string name="doc_stage_tls">TLS 握手</string>
+    <string name="doc_stage_core">VPN 内核</string>
+    <string name="doc_stage_data">隧道内数据</string>
+    <string name="doc_hint_network">此网络没有互联网，或被认证门户拦截。请打开浏览器登录 Wi-Fi。</string>
+    <string name="doc_hint_dns">DNS 响应缺失或被伪造。请更换 DNS，或在 Black Wall 运行封锁检测，它可以启用 DNS over HTTPS。</string>
+    <string name="doc_hint_server">服务器端口无响应。服务器已关闭、端口错误或其 IP 被运营商封锁。</string>
+    <string name="doc_hint_tls">端口开放但 TLS 握手失败：被 DPI 切断。请尝试 Black Wall 分片或更换服务器。</string>
+    <string name="doc_hint_core">VPN 内核缺失或未能启动。请查看上方错误并反馈。</string>
+    <string name="doc_hint_data">已连接，但传输无法完成。请尝试其他服务器或服务商。</string>
+    <string name="doc_hint_cutoff">已连接，但数据在约 16 KB 后中断。这像是对境外托管（Hetzner、DigitalOcean、Vultr、OVH）的限速：请换用其他服务商的服务器或其他端口。</string>
 </resources>

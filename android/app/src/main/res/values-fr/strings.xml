@@ -904,4 +904,26 @@ Dernière erreur : %5$s
     <string name="xbw_verdict_ip">IP bloquée</string>
     <string name="xbw_verdict_sni">SNI bloqué</string>
     <string name="xbw_verdict_unreachable">Inaccessible</string>
+    <string name="report_title">Rapport de problème</string>
+    <string name="report_masked_note">Clés, UUID, mots de passe, IP, domaines, liens et abonnements sont masqués. Vérifiez le texte puis copiez ou partagez.</string>
+    <string name="report_copy">Copier</string>
+    <string name="report_copied">Rapport copié</string>
+    <string name="report_share">Partager</string>
+    <string name="report_open_issues">Ouvrir un ticket GitHub</string>
+    <string name="doc_run">Pourquoi ça ne se connecte pas ?</string>
+    <string name="doc_running">Vérification…</string>
+    <string name="doc_all_ok">Toutes les étapes fonctionnent. Si une application échoue encore, le problème vient d\'elle ou de son serveur.</string>
+    <string name="doc_stage_network">Réseau</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">Port du serveur</string>
+    <string name="doc_stage_tls">Handshake TLS</string>
+    <string name="doc_stage_core">Noyau VPN</string>
+    <string name="doc_stage_data">Données dans le tunnel</string>
+    <string name="doc_hint_network">Pas d\'internet sur ce réseau, ou un portail captif le bloque. Ouvrez le navigateur et connectez-vous au Wi-Fi.</string>
+    <string name="doc_hint_dns">Les réponses DNS manquent ou sont falsifiées. Changez de DNS ou lancez le test de blocage de Black Wall : il peut activer DNS sur HTTPS.</string>
+    <string name="doc_hint_server">Le port du serveur ne répond pas. Le serveur est arrêté, le port est faux ou son IP est bloquée.</string>
+    <string name="doc_hint_tls">Le port est ouvert mais le handshake TLS échoue : le DPI le coupe. Essayez la fragmentation Black Wall ou un autre serveur.</string>
+    <string name="doc_hint_core">Un noyau VPN manque ou n\'a pas démarré. Voyez l\'erreur ci-dessus et signalez-la.</string>
+    <string name="doc_hint_data">Connecté, mais le transfert ne se termine pas. Essayez un autre serveur ou fournisseur.</string>
+    <string name="doc_hint_cutoff">Connecté, mais les données s\'arrêtent vers 16 Ko. Cela ressemble à un bridage de l\'hébergement étranger (Hetzner, DigitalOcean, Vultr, OVH) : utilisez un serveur chez un autre fournisseur ou un autre port.</string>
 </resources>

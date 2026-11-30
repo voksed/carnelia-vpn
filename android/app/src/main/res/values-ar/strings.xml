@@ -904,4 +904,26 @@ Android: %2$s
     <string name="xbw_verdict_ip">IP محجوب</string>
     <string name="xbw_verdict_sni">SNI محجوب</string>
     <string name="xbw_verdict_unreachable">غير متاح</string>
+    <string name="report_title">تقرير المشكلة</string>
+    <string name="report_masked_note">تم إخفاء المفاتيح وUUID وكلمات المرور وعناوين IP والنطاقات والروابط والاشتراكات. راجع النص ثم انسخه أو شاركه.</string>
+    <string name="report_copy">نسخ</string>
+    <string name="report_copied">تم نسخ التقرير</string>
+    <string name="report_share">مشاركة</string>
+    <string name="report_open_issues">فتح بلاغ على GitHub</string>
+    <string name="doc_run">لماذا لا يتصل؟</string>
+    <string name="doc_running">جارٍ الفحص…</string>
+    <string name="doc_all_ok">كل المراحل تعمل. إذا استمر فشل تطبيق ما فالمشكلة في ذلك التطبيق أو خادمه.</string>
+    <string name="doc_stage_network">الشبكة</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">منفذ الخادم</string>
+    <string name="doc_stage_tls">مصافحة TLS</string>
+    <string name="doc_stage_core">نواة VPN</string>
+    <string name="doc_stage_data">البيانات عبر النفق</string>
+    <string name="doc_hint_network">لا يوجد إنترنت على هذه الشبكة أو تحجبه بوابة تسجيل. افتح المتصفح وسجّل الدخول إلى Wi-Fi.</string>
+    <string name="doc_hint_dns">ردود DNS مفقودة أو مزوّرة. غيّر DNS أو شغّل اختبار الحجب في Black Wall فهو قادر على تفعيل DNS عبر HTTPS.</string>
+    <string name="doc_hint_server">منفذ الخادم لا يستجيب. الخادم متوقف أو المنفذ خاطئ أو عنوان IP محجوب.</string>
+    <string name="doc_hint_tls">المنفذ مفتوح لكن مصافحة TLS تفشل: يقطعها DPI. جرّب تجزئة Black Wall أو خادمًا آخر.</string>
+    <string name="doc_hint_core">نواة VPN مفقودة أو لم تعمل. راجع الخطأ أعلاه وأبلغ عنه.</string>
+    <string name="doc_hint_data">متصل لكن النقل لا يكتمل. جرّب خادمًا أو مزوّدًا آخر.</string>
+    <string name="doc_hint_cutoff">متصل لكن البيانات تتوقف بعد نحو 16 كيلوبايت. يبدو أنه خنق لاستضافة أجنبية (Hetzner وDigitalOcean وVultr وOVH): استخدم خادمًا لدى مزوّد آخر أو منفذًا مختلفًا.</string>
 </resources>

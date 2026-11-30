@@ -906,4 +906,26 @@ Android: %2$s
     <string name="xbw_verdict_ip">Блок по IP</string>
     <string name="xbw_verdict_sni">Блок по SNI</string>
     <string name="xbw_verdict_unreachable">Недоступен</string>
+    <string name="report_title">Отчёт о проблеме</string>
+    <string name="report_masked_note">Ключи, UUID, пароли, IP, домены, ссылки и подписки скрыты. Проверьте текст, затем скопируйте или отправьте.</string>
+    <string name="report_copy">Копировать</string>
+    <string name="report_copied">Отчёт скопирован</string>
+    <string name="report_share">Поделиться</string>
+    <string name="report_open_issues">Открыть Issues на GitHub</string>
+    <string name="doc_run">Почему не коннектится?</string>
+    <string name="doc_running">Проверяю…</string>
+    <string name="doc_all_ok">Все этапы работают. Если приложение всё равно не грузится, проблема в нём или в его сервере.</string>
+    <string name="doc_stage_network">Сеть</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">Порт сервера</string>
+    <string name="doc_stage_tls">TLS-рукопожатие</string>
+    <string name="doc_stage_core">Ядро VPN</string>
+    <string name="doc_stage_data">Данные через туннель</string>
+    <string name="doc_hint_network">Нет интернета в этой сети или мешает портал авторизации. Откройте браузер и войдите в Wi-Fi.</string>
+    <string name="doc_hint_dns">Ответы DNS отсутствуют или подделаны. Смените DNS или запустите тест блокировок в Black Wall: он может включить DNS через HTTPS.</string>
+    <string name="doc_hint_server">Порт сервера не отвечает. Сервер выключен, порт неверный или его IP блокирует провайдер.</string>
+    <string name="doc_hint_tls">Порт открыт, но TLS-рукопожатие обрывается: его режет DPI. Попробуйте фрагментацию Black Wall или другой сервер.</string>
+    <string name="doc_hint_core">Ядро VPN отсутствует или не запустилось. Смотрите ошибку выше и сообщите о ней.</string>
+    <string name="doc_hint_data">Подключено, но передача данных не завершается. Попробуйте другой сервер или провайдера.</string>
+    <string name="doc_hint_cutoff">Подключено, но данные обрываются примерно после 16 КБ. Похоже на ограничение зарубежного хостинга (Hetzner, DigitalOcean, Vultr, OVH): возьмите сервер у другого провайдера или другой порт.</string>
 </resources>

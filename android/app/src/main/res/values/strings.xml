@@ -904,4 +904,26 @@ Last Error: %5$s
     <string name="xbw_verdict_ip">IP blocked</string>
     <string name="xbw_verdict_sni">SNI blocked</string>
     <string name="xbw_verdict_unreachable">Unreachable</string>
+    <string name="report_title">Problem report</string>
+    <string name="report_masked_note">Keys, UUIDs, passwords, IPs, domains, links and subscriptions are masked. Check the text, then copy or share it.</string>
+    <string name="report_copy">Copy</string>
+    <string name="report_copied">Report copied</string>
+    <string name="report_share">Share</string>
+    <string name="report_open_issues">Open GitHub issue</string>
+    <string name="doc_run">Why does it not connect?</string>
+    <string name="doc_running">Checking…</string>
+    <string name="doc_all_ok">Every stage works. If an app still fails, the problem is in that app or its server.</string>
+    <string name="doc_stage_network">Network</string>
+    <string name="doc_stage_dns">DNS</string>
+    <string name="doc_stage_server">Server port</string>
+    <string name="doc_stage_tls">TLS handshake</string>
+    <string name="doc_stage_core">VPN core</string>
+    <string name="doc_stage_data">Data through the tunnel</string>
+    <string name="doc_hint_network">No internet on this network, or a captive portal is blocking it. Open a browser and sign in to the Wi-Fi.</string>
+    <string name="doc_hint_dns">DNS answers are missing or forged. Switch DNS or run the block test in Black Wall: it can turn on DNS over HTTPS.</string>
+    <string name="doc_hint_server">The server port does not answer. The server is down, the port is wrong or its IP is blocked by your provider.</string>
+    <string name="doc_hint_tls">The port is open but the TLS handshake fails: DPI is cutting it. Try Black Wall fragmentation or another server.</string>
+    <string name="doc_hint_core">A VPN core is missing or failed to start. See the error above and report it.</string>
+    <string name="doc_hint_data">Connected, but the transfer does not complete. Try another server or provider.</string>
+    <string name="doc_hint_cutoff">Connected, but data stops after about 16 KB. This looks like throttling of foreign hosting (Hetzner, DigitalOcean, Vultr, OVH): use a server at another provider or a different port.</string>
 </resources>

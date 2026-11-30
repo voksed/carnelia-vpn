@@ -111,8 +111,8 @@ object BypassProbe {
     }
 
     internal fun probeHost(host: String): SiteResult {
-        val systemIps = resolveSystem(host)
-        val dohIps = resolveDoh(host)
+        val systemIps = systemAddresses(host)
+        val dohIps = dohAddresses(host)
         val systemUsable = systemIps.filterNot(::isBogon)
 
         val candidate = systemUsable.firstOrNull() ?: dohIps.firstOrNull()
@@ -262,14 +262,14 @@ object BypassProbe {
         }
     }
 
-    private fun resolveSystem(host: String): List<String> = try {
+    internal fun systemAddresses(host: String): List<String> = try {
         InetAddress.getAllByName(host).filterIsInstance<java.net.Inet4Address>().mapNotNull { it.hostAddress }
     } catch (_: Exception) {
         emptyList()
     }
 
     /** DNS-over-HTTPS A lookup against 1.1.1.1 by IP, so no system resolution is involved. */
-    private fun resolveDoh(host: String): List<String> = try {
+    internal fun dohAddresses(host: String): List<String> = try {
         val conn = URL("https://1.1.1.1/dns-query?name=$host&type=A").openConnection() as HttpsURLConnection
         conn.connectTimeout = CONNECT_TIMEOUT_MS
         conn.readTimeout = IO_TIMEOUT_MS

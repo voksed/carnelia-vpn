@@ -328,7 +328,7 @@ fun MainSettingsMenu(
 
         // Report bug (filled tonal) + GitHub source (outlined)
         Button(
-            onClick = { SettingsActivity.reportBug(context) },
+            onClick = { context.startActivity(Intent(context, ProblemReportActivity::class.java)) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
