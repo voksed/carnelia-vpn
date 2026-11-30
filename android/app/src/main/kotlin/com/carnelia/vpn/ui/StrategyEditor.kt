@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.carnelia.vpn.ProbeResultRow
 import com.carnelia.vpn.R
 import com.carnelia.vpn.core.BypassProbe
+import com.carnelia.vpn.core.ProbeLog
 import com.carnelia.vpn.core.desync.DesyncStrategy
 import com.carnelia.vpn.utils.PrefsManager
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +86,9 @@ fun StrategyEditorCard(hosts: () -> List<String>, busy: Boolean) {
 
     fun check() {
         val list = hosts()
+        ProbeLog.attach(context.filesDir)
+        BypassProbe.logger = ProbeLog::add
+        ProbeLog.add("=== configuration check, ${if (useDesync) "desync " + currentDesync().encode() else "fragments $length / $interval"}, ${list.size} sites")
         checking = true
         results = emptyList()
         scope.launch {
