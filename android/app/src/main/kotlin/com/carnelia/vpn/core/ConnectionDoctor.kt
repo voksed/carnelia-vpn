@@ -23,7 +23,8 @@ import javax.net.ssl.HttpsURLConnection
 object ConnectionDoctor {
 
     enum class Stage { NETWORK, DNS, SERVER, TLS, CORE, DATA }
-    enum class Status { OK, FAIL, SKIPPED }
+    /** WARN is a problem the connection can work around (such as a bad system resolver while DoH works); later stages still run. */
+    enum class Status { OK, WARN, FAIL, SKIPPED }
 
     /** [cutoff] marks a transfer that died near 16 KB, so the UI can explain that specific pattern. */
     data class Step(val stage: Stage, val status: Status, val detail: String, val cutoff: Boolean = false)
@@ -45,7 +46,7 @@ object ConnectionDoctor {
             return step.status != Status.FAIL
         }
 
-        val server = try { ServerRepository(context).getLastUsedServer() } catch (_: Exception) { null }
+        val server = try { ServerRepository(context).getSelectedServer() } catch (_: Exception) { null }
         val serverless = server == null || server.protocol == VpnProtocol.FREEDOM
         val state = VpnGlobalState.connectionState.value
         val connected = state == ConnectionState.CONNECTED
@@ -71,8 +72,8 @@ object ConnectionDoctor {
         val doh = BypassProbe.dohAddresses(host)
         return when {
             doh.isEmpty() -> Step(Stage.DNS, Status.FAIL, "no answer from system or DoH")
-            system.isEmpty() -> Step(Stage.DNS, Status.FAIL, "system resolver gives no answer, DoH works")
-            else -> Step(Stage.DNS, Status.FAIL, "system resolver returns ${system.first()}, DoH gives a different answer")
+            system.isEmpty() -> Step(Stage.DNS, Status.WARN, "system resolver gives no answer, DoH works")
+            else -> Step(Stage.DNS, Status.WARN, "system resolver returns ${system.first()}, DoH gives a different answer")
         }
     }
 

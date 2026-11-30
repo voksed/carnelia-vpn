@@ -199,6 +199,9 @@ class ServerRepository(context: Context) {
         return getServers().find { it.id == id }
     }
     
+    /** The server the connect button uses: the last chosen one, otherwise the first in the list. */
+    fun getSelectedServer(): VpnServerConfig? = getLastUsedServer() ?: getServers().firstOrNull()
+
     fun setLastUsedServer(server: VpnServerConfig) {
         prefs.edit().putString(LAST_USED_KEY, server.id).apply()
     }

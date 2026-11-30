@@ -59,7 +59,7 @@ object ProblemReport {
 
     /** Builds the masked report for the current device and connection. */
     fun build(context: Context, diagnosis: String = ""): String {
-        val lastServer = try { ServerRepository(context).getLastUsedServer() } catch (_: Exception) { null }
+        val lastServer = try { ServerRepository(context).getSelectedServer() } catch (_: Exception) { null }
         val env = buildString {
             appendLine("App: ChimeraWire ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")

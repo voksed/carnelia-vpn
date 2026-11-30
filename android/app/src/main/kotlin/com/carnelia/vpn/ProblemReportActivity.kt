@@ -105,7 +105,14 @@ private fun ProblemReportScreen(onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                    if (!running && steps.isNotEmpty() && steps.none { it.status == ConnectionDoctor.Status.FAIL }) {
+                    steps.filter { it.status == ConnectionDoctor.Status.WARN }.forEach {
+                        Text(
+                            stringResource(doctorHint(it)),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                    if (!running && steps.isNotEmpty() && steps.none { it.status == ConnectionDoctor.Status.FAIL || it.status == ConnectionDoctor.Status.WARN }) {
                         Text(stringResource(R.string.doc_all_ok), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -188,11 +195,12 @@ private fun DoctorStepRow(step: ConnectionDoctor.Step) {
     val color = when (step.status) {
         ConnectionDoctor.Status.OK -> MaterialTheme.colorScheme.primary
         ConnectionDoctor.Status.FAIL -> MaterialTheme.colorScheme.error
+        ConnectionDoctor.Status.WARN -> MaterialTheme.colorScheme.tertiary
         ConnectionDoctor.Status.SKIPPED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Icon(
-            if (step.status == ConnectionDoctor.Status.FAIL) Icons.Default.Warning else Icons.Default.Check,
+            if (step.status == ConnectionDoctor.Status.FAIL || step.status == ConnectionDoctor.Status.WARN) Icons.Default.Warning else Icons.Default.Check,
             contentDescription = null, tint = color, modifier = Modifier.size(16.dp)
         )
         Spacer(Modifier.width(8.dp))
