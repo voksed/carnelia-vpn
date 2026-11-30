@@ -106,3 +106,27 @@ class DesyncTest {
         assertArrayEquals(data.copyOfRange(5, data.size), reassemble(deliver(data, s)))
     }
 }
+
+class ClientHelloBuilderTest {
+
+    @Test
+    fun helloLooksLikeABrowserAndParses() {
+        val data = ClientHelloBuilder.build("www.tiktok.com")
+        assertEquals(517, data.size)
+        assertTrue(TlsHello.isClientHello(data))
+        val sni = TlsHello.sniRange(data)
+        assertNotNull(sni)
+        assertEquals("www.tiktok.com", String(data, sni!!.first, sni.last - sni.first + 1))
+        val recordLen = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
+        assertEquals(data.size - 5, recordLen)
+        val handshakeLen = ((data[6].toInt() and 0xFF) shl 16) or ((data[7].toInt() and 0xFF) shl 8) or (data[8].toInt() and 0xFF)
+        assertEquals(data.size - 9, handshakeLen)
+    }
+
+    @Test
+    fun longHostStillFitsWithoutNegativePadding() {
+        val host = "a".repeat(60) + ".example.org"
+        val data = ClientHelloBuilder.build(host)
+        assertTrue(TlsHello.sniRange(data) != null)
+    }
+}

@@ -5,9 +5,11 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import com.carnelia.vpn.core.desync.AndroidSocketControl
+import com.carnelia.vpn.core.desync.ClientHelloBuilder
 import com.carnelia.vpn.core.desync.DesyncSender
 import com.carnelia.vpn.core.desync.DesyncStrategy
 import java.net.InetAddress
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -173,41 +175,117 @@ object BypassProbe {
             val dnsDetail = if (systemIps.isEmpty()) "system DNS failed" else "system DNS returned ${systemIps.first()}"
             return when (tlsAttempt(host, candidate, PLAIN)) {
                 null -> SiteResult(host, Verdict.DNS_TAMPERED, null, "$dnsDetail; DoH $candidate works")
-                else -> escalate(host, candidate, "$dnsDetail; ")
+                else -> escalate(host, addresses(systemUsable, dohIps, candidate), "$dnsDetail; ")
             }
         }
 
         if (!tcpReachable(candidate)) {
             val alt = dohIps.firstOrNull { it != candidate && tcpReachable(it) }
             if (alt == null) return SiteResult(host, Verdict.IP_BLOCKED, null, "TCP $candidate:443 timed out")
-            return escalate(host, alt, "")
+            return escalate(host, addresses(systemUsable, dohIps, alt), "")
         }
         if (tlsAttempt(host, candidate, PLAIN) == null) {
             return SiteResult(host, Verdict.OK, null, "TLS and HTTP fine ($candidate)")
         }
-        return escalate(host, candidate, "")
+        return escalate(host, addresses(systemUsable, dohIps, candidate), "")
     }
 
-    private fun escalate(host: String, ip: String, prefix: String): SiteResult {
-        var lastError = "plain TLS failed"
-        var winner: Strategy? = null
-        for (strategy in LADDER) {
-            val err = tlsAttempt(host, ip, strategy)
-            if (err == null && tlsAttempt(host, ip, strategy) == null) { winner = strategy; break }
-            if (err != null) lastError = err
+    /** [first] plus one more distinct address when the host has several, so a strategy is not tuned to one IP. */
+    private fun addresses(system: List<String>, doh: List<String>, first: String): List<String> =
+        (listOf(first) + system + doh).distinct().take(2)
+
+    /** One way of delivering the first record, with a name for the log. */
+    private class Candidate(val label: String, val xray: Strategy?, val desync: DesyncStrategy?, val send: (Socket, ByteArray) -> Unit)
+
+    private const val HELLO_TIMEOUT_MS = 3000
+    private const val STAGE1_TRIES = 3
+    private const val STAGE1_NEED = 2
+    private const val VERIFY_LIMIT = 4
+
+    /**
+     * Picks a strategy for a blocked host in two stages. Stage 1 sends a browser-shaped ClientHello with
+     * every candidate (Xray-style fragments and the desync ladder), repeated and on up to two addresses,
+     * and keeps those that draw a TLS reply. Stage 2 loads a real page with the survivors, in order, so a
+     * strategy that passes the hello but dies mid-transfer (the ~16 KB cut-off) is not chosen.
+     */
+    private fun escalate(host: String, ips: List<String>, prefix: String): SiteResult {
+        val control = AndroidSocketControl.createOrNull()
+        val candidates = LADDER.map { st ->
+            Candidate(st.label, st, null) { sock, data -> writeFragmented(sock.getOutputStream(), data, st) }
+        } + DesyncStrategy.LADDER.filter { !it.needsSocketControl || control != null }.map { st ->
+            Candidate("desync " + st.label, null, st) { sock, data -> DesyncSender.send(sock, data, st, control) }
         }
-        // The desync ladder is also run for blocked hosts, so the report shows which techniques this
-        // network accepts even when plain fragmentation already works.
-        val desyncOk = DesyncStrategy.LADDER
-            .filter { !it.needsSocketControl || AndroidSocketControl.createOrNull() != null }
-            .filter { desyncAttempt(host, ip, it) == null }
-        val desync = desyncOk.firstOrNull()
-        val desyncNote = if (desyncOk.isEmpty()) "" else "; desync ok: ${desyncOk.joinToString(" | ") { it.label }}"
-        return when {
-            winner != null -> SiteResult(host, Verdict.SNI_BLOCKED, winner, "${prefix}works with ${winner.label}$desyncNote", desync)
-            desync != null -> SiteResult(host, Verdict.SNI_BLOCKED, null, "${prefix}only desync works: ${desync.label}$desyncNote", desync)
-            else -> SiteResult(host, Verdict.UNREACHABLE, null, "${prefix}no strategy worked ($lastError)")
+
+        val pool = Executors.newFixedThreadPool(4)
+        val passed: List<Candidate> = try {
+            candidates.map { c ->
+                pool.submit(Callable { c to ips.all { ip -> stableHello(host, ip, c) } })
+            }.mapNotNull { f -> f.get().takeIf { it.second }?.first }
+        } finally {
+            pool.shutdown()
         }
+        log("$host stage 1 (hello x$STAGE1_TRIES, need $STAGE1_NEED, ${ips.size} address(es)): ${if (passed.isEmpty()) "none passed" else passed.joinToString(" | ") { it.label }}")
+        if (passed.isEmpty()) return SiteResult(host, Verdict.UNREACHABLE, null, "${prefix}no strategy drew a TLS reply")
+
+        var verifiedXray: Candidate? = null
+        var verifiedDesync: Candidate? = null
+        var lastError = ""
+        var xrayTries = 0
+        var desyncTries = 0
+        // Each kind gets its own budget of full-page checks, so a long run of fragment passes cannot starve the desync ones.
+        for (c in passed) {
+            val isXray = c.xray != null
+            if (isXray && (verifiedXray != null || xrayTries >= VERIFY_LIMIT)) continue
+            if (!isXray && (verifiedDesync != null || desyncTries >= VERIFY_LIMIT)) continue
+            if (isXray) xrayTries++ else desyncTries++
+            val err = attempt(host, ips.first(), c.label, c.send)
+            if (err == null) {
+                if (isXray) verifiedXray = c else verifiedDesync = c
+            } else {
+                lastError = err
+            }
+        }
+        val verified = listOfNotNull(verifiedXray, verifiedDesync)
+        if (verified.isEmpty()) {
+            return SiteResult(host, Verdict.UNREACHABLE, null, "${prefix}hello passes (${passed.first().label}) but a full page does not: $lastError")
+        }
+        val note = "; verified: ${verified.joinToString(" | ") { it.label }}"
+        return SiteResult(
+            host, Verdict.SNI_BLOCKED, verifiedXray?.xray,
+            "${prefix}${if (verifiedXray != null) "works with ${verifiedXray.label}" else "only desync works"}$note",
+            verifiedDesync?.desync
+        )
+    }
+
+    /** True when [c] draws a TLS reply to a browser-shaped hello in at least [STAGE1_NEED] of [STAGE1_TRIES] tries. */
+    private fun stableHello(host: String, ip: String, c: Candidate): Boolean {
+        var ok = 0
+        var failed = 0
+        var last = ""
+        while (ok < STAGE1_NEED && failed <= STAGE1_TRIES - STAGE1_NEED) {
+            val started = System.nanoTime()
+            val err = helloAttempt(ip, ClientHelloBuilder.build(host), c.send)
+            if (err == null) ok++ else { failed++; last = err }
+            log("  $host @ $ip [${c.label}] hello -> ${err ?: "TLS reply"} (${(System.nanoTime() - started) / 1_000_000} ms)")
+        }
+        return ok >= STAGE1_NEED
+    }
+
+    /** Sends [hello] with [send] and waits for the first byte of a TLS record in reply; null on success. */
+    private fun helloAttempt(ip: String, hello: ByteArray, send: (Socket, ByteArray) -> Unit): String? = try {
+        Socket().use { s ->
+            s.tcpNoDelay = true
+            s.connect(InetSocketAddress(ip, 443), CONNECT_TIMEOUT_MS)
+            s.soTimeout = HELLO_TIMEOUT_MS
+            send(s, hello)
+            when (val first = s.getInputStream().read()) {
+                0x16, 0x15 -> null
+                -1 -> "connection closed"
+                else -> "unexpected byte 0x" + first.toString(16)
+            }
+        }
+    } catch (e: Exception) {
+        e.javaClass.simpleName + (e.message?.let { ": ${it.take(40)}" } ?: "")
     }
 
     /** Returns null on success, otherwise a short failure description. */
@@ -242,11 +320,10 @@ object BypassProbe {
                 it.sslParameters = params
                 it.startHandshake()
                 it.getOutputStream().apply {
-                    write("HEAD / HTTP/1.1\r\nHost: $host\r\nConnection: close\r\nUser-Agent: Mozilla/5.0\r\n\r\n".toByteArray())
+                    write("GET / HTTP/1.1\r\nHost: $host\r\nAccept-Encoding: identity\r\nConnection: close\r\nUser-Agent: Mozilla/5.0\r\n\r\n".toByteArray())
                     flush()
                 }
-                val line = it.getInputStream().bufferedReader().readLine()
-                if (line == null || !line.startsWith("HTTP/")) "no HTTP response" else null
+                readPage(it.getInputStream())
             }
         } catch (e: Exception) {
             e.javaClass.simpleName + (e.message?.let { ": ${it.take(60)}" } ?: "")
@@ -255,6 +332,32 @@ object BypassProbe {
             pump.interrupt()
         }
     }
+
+    /**
+     * Reads the response until it ends or [PAGE_BYTES] have arrived. A response that stalls after some
+     * data, in particular near 16 KB, is reported as a failure; null means the page came through.
+     */
+    private fun readPage(input: InputStream): String? {
+        val buf = ByteArray(8192)
+        var total = 0
+        var statusChecked = false
+        try {
+            while (total < PAGE_BYTES) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (!statusChecked) {
+                    if (n < 5 || String(buf, 0, 5) != "HTTP/") return "no HTTP response"
+                    statusChecked = true
+                }
+                total += n
+            }
+        } catch (e: java.net.SocketTimeoutException) {
+            return if (total in 8_000..40_000) "stalled after $total bytes (about 16 KB)" else "stalled after $total bytes"
+        }
+        return if (total == 0) "no HTTP response" else null
+    }
+
+    private const val PAGE_BYTES = 48_000
 
     private fun runRelay(relay: ServerSocket, ip: String, send: (Socket, ByteArray) -> Unit) {
         try {
