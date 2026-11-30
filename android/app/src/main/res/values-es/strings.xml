@@ -949,4 +949,10 @@ Región: %4$s
     <string name="se_check">Comprobar mi configuración</string>
     <string name="se_reset">Restablecer todo</string>
     <string name="se_reset_done">Ajustes restablecidos</string>
+    <string name="pl_show">Mostrar registro de la prueba</string>
+    <string name="pl_hide">Ocultar registro de la prueba</string>
+    <string name="pl_copy">Copiar registro</string>
+    <string name="pl_clear">Borrar registro</string>
+    <string name="pl_empty">Aún no se ha ejecutado ninguna prueba</string>
+    <string name="pl_copied">Registro copiado</string>
 </resources>

@@ -92,6 +92,11 @@ object BypassProbe {
         Strategy(1..1, 1..5)
     )
 
+    /** Receives one line per probe step; set by the screen to feed [ProbeLog]. */
+    @Volatile var logger: (String) -> Unit = {}
+
+    private fun log(message: String) = logger(message)
+
     private const val PARALLELISM = 4
     private const val CONNECT_TIMEOUT_MS = 4000
     private const val IO_TIMEOUT_MS = 5000
@@ -150,13 +155,16 @@ object BypassProbe {
 
     internal fun probeHost(host: String): SiteResult {
         val dnsIssue = systemAddresses(host).none { !isBogon(it) } && dohAddresses(host).isNotEmpty()
-        return probeHostInner(host).copy(dnsIssue = dnsIssue)
+        val result = probeHostInner(host).copy(dnsIssue = dnsIssue)
+        log("$host => ${result.verdict}: ${result.detail}")
+        return result
     }
 
     private fun probeHostInner(host: String): SiteResult {
         val systemIps = systemAddresses(host)
         val dohIps = dohAddresses(host)
         val systemUsable = systemIps.filterNot(::isBogon)
+        log("$host DNS system=$systemIps doh=$dohIps")
 
         val candidate = systemUsable.firstOrNull() ?: dohIps.firstOrNull()
             ?: return SiteResult(host, Verdict.UNREACHABLE, null, "DNS: no answer from system or DoH")
@@ -204,15 +212,22 @@ object BypassProbe {
 
     /** Returns null on success, otherwise a short failure description. */
     internal fun tlsAttempt(host: String, ip: String, strategy: Strategy): String? =
-        attempt(host, ip) { sock, data -> writeFragmented(sock.getOutputStream(), data, strategy) }
+        attempt(host, ip, strategy.label) { sock, data -> writeFragmented(sock.getOutputStream(), data, strategy) }
 
     /** Same handshake and HTTP check as [tlsAttempt], delivering the first record with a desync strategy. */
     internal fun desyncAttempt(host: String, ip: String, strategy: DesyncStrategy): String? {
         val control = AndroidSocketControl.createOrNull()
-        return attempt(host, ip) { sock, data -> DesyncSender.send(sock, data, strategy, control) }
+        return attempt(host, ip, "desync " + strategy.label) { sock, data -> DesyncSender.send(sock, data, strategy, control) }
     }
 
-    private fun attempt(host: String, ip: String, send: (Socket, ByteArray) -> Unit): String? {
+    private fun attempt(host: String, ip: String, label: String, send: (Socket, ByteArray) -> Unit): String? {
+        val started = System.nanoTime()
+        val result = attemptInner(host, ip, send)
+        log("  $host @ $ip [$label] -> ${result ?: "OK"} (${(System.nanoTime() - started) / 1_000_000} ms)")
+        return result
+    }
+
+    private fun attemptInner(host: String, ip: String, send: (Socket, ByteArray) -> Unit): String? {
         val relay = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
         val pump = Thread { runRelay(relay, ip, send) }.apply { isDaemon = true; start() }
         return try {
@@ -347,7 +362,9 @@ object BypassProbe {
         emptyList()
     }
 
-    private fun tcpReachable(ip: String): Boolean = try {
+    private fun tcpReachable(ip: String): Boolean = tcpReachableRaw(ip).also { log("  TCP $ip:443 ${if (it) "open" else "no answer"}") }
+
+    private fun tcpReachableRaw(ip: String): Boolean = try {
         Socket().use { it.connect(InetSocketAddress(ip, 443), CONNECT_TIMEOUT_MS) }
         true
     } catch (_: Exception) {

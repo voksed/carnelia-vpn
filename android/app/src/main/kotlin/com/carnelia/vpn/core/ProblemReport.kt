@@ -16,6 +16,7 @@ import com.carnelia.vpn.utils.PrefsManager
 object ProblemReport {
 
     private const val LOG_LINES = 150
+    private const val PROBE_LINES = 80
 
     private val URI_RE = Regex("""\b(?:vless|vmess|trojan|ss|hysteria2?|hy2|wireguard|awg|happ|socks5?|https?)://\S+""", RegexOption.IGNORE_CASE)
     private val UUID_RE = Regex("""\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b""")
@@ -73,9 +74,12 @@ object ProblemReport {
             appendLine("Split tunneling: ${if (PrefsManager.isSplitTunnelingEnabled(context)) PrefsManager.getSplitTunnelMode(context) + " (" + PrefsManager.getSelectedApps(context).size + " apps)" else "off"}")
             appendLine("Firewall apps: ${PrefsManager.getFirewallBlockedApps(context).size}")
         }
+        ProbeLog.attach(context.filesDir)
+        val probeTail = ProbeLog.tail(PROBE_LINES)
+        val probe = if (probeTail.isBlank()) "" else "\nBlock test log (last $PROBE_LINES lines):\n" + probeTail + "\n"
         val log = AppLogger.getLogsAsString().lines().takeLast(LOG_LINES).joinToString("\n")
         val diag = if (diagnosis.isBlank()) "" else "\nDiagnosis:\n" + diagnosis + "\n"
-        return mask(env + diag + "\nLog (last $LOG_LINES lines):\n" + log)
+        return mask(env + diag + probe + "\nLog (last $LOG_LINES lines):\n" + log)
     }
 
     private fun networkType(context: Context): String {

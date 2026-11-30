@@ -951,4 +951,10 @@ Android: %2$s
     <string name="se_check">Проверить мою конфигурацию</string>
     <string name="se_reset">Сбросить все настройки</string>
     <string name="se_reset_done">Настройки сброшены</string>
+    <string name="pl_show">Показать журнал проверки</string>
+    <string name="pl_hide">Скрыть журнал проверки</string>
+    <string name="pl_copy">Копировать журнал</string>
+    <string name="pl_clear">Очистить журнал</string>
+    <string name="pl_empty">Проверка ещё не запускалась</string>
+    <string name="pl_copied">Журнал скопирован</string>
 </resources>

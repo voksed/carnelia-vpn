@@ -25,6 +25,14 @@ object DesyncProxy {
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "desync").apply { isDaemon = true } }
     private val control: SocketControl? by lazy { AndroidSocketControl.createOrNull() }
 
+    /** Runs [block] on the pool; nothing thrown by one flow may reach the thread's uncaught handler and kill the app. */
+    private fun spawn(block: () -> Unit) = pool.execute {
+        try {
+            block()
+        } catch (_: Throwable) {
+        }
+    }
+
     @Volatile private var server: ServerSocket? = null
     @Volatile private var strategy: DesyncStrategy = DesyncStrategy()
     @Volatile private var useDoh = false
@@ -39,7 +47,7 @@ object DesyncProxy {
             val s = ServerSocket(PORT, 64, InetAddress.getByName("127.0.0.1"))
             s.reuseAddress = true
             server = s
-            pool.execute { acceptLoop(s) }
+            spawn { acceptLoop(s) }
             AppLogger.log("Desync: proxy on 127.0.0.1:$PORT, strategy ${strategy.encode()}")
         } catch (e: IOException) {
             AppLogger.error("Desync: cannot listen on $PORT", e)
@@ -54,7 +62,7 @@ object DesyncProxy {
     private fun acceptLoop(s: ServerSocket) {
         while (!s.isClosed) {
             val client = try { s.accept() } catch (_: IOException) { return }
-            pool.execute { handle(client) }
+            spawn { handle(client) }
         }
     }
 
@@ -96,7 +104,7 @@ object DesyncProxy {
                 }
             }
             val up = upstream
-            pool.execute { copy(up.getInputStream(), cout, client, up) }
+            spawn { copy(up.getInputStream(), cout, client, up) }
             copy(cin, uout, client, up)
         } catch (_: Exception) {
             // A failed connection only affects its own flow.

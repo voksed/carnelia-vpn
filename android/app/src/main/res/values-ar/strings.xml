@@ -949,4 +949,10 @@ Android: %2$s
     <string name="se_check">فحص إعدادي</string>
     <string name="se_reset">إعادة ضبط كل التعديلات</string>
     <string name="se_reset_done">تمت إعادة الضبط</string>
+    <string name="pl_show">إظهار سجل الاختبار</string>
+    <string name="pl_hide">إخفاء سجل الاختبار</string>
+    <string name="pl_copy">نسخ السجل</string>
+    <string name="pl_clear">مسح السجل</string>
+    <string name="pl_empty">لم يتم تشغيل أي اختبار بعد</string>
+    <string name="pl_copied">تم نسخ السجل</string>
 </resources>

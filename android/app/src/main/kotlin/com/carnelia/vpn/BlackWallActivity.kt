@@ -31,11 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.carnelia.vpn.BuildConfig
 import com.carnelia.vpn.R
 import com.carnelia.vpn.core.BlackWallEngine
 import com.carnelia.vpn.core.BlackWallEngine.StealthLevel
 import com.carnelia.vpn.core.BypassProbe
 import com.carnelia.vpn.core.HybridRouting
+import com.carnelia.vpn.core.ProbeLog
 import com.carnelia.vpn.ui.StrategyEditorCard
 import com.carnelia.vpn.core.ConnectionState
 import com.carnelia.vpn.core.VpnGlobalState
@@ -122,12 +124,17 @@ fun BlackWallScreen(onBack: () -> Unit) {
     var probeResults by remember { mutableStateOf(listOf<BypassProbe.SiteResult>()) }
     var probeTotal by remember { mutableStateOf(0) }
     var probeSummary by remember { mutableStateOf<String?>(null) }
+    var showLog by remember { mutableStateOf(false) }
+    var logText by remember { mutableStateOf("") }
     fun runProbe() {
         if (bypassRunning) {
             Toast.makeText(context, context.getString(R.string.xbw_probe_vpn_on), Toast.LENGTH_SHORT).show()
             return
         }
         val hosts = probeHosts()
+        ProbeLog.attach(context.filesDir)
+        BypassProbe.logger = ProbeLog::add
+        ProbeLog.add("=== block test, app ${BuildConfig.VERSION_NAME}, ${hosts.size} sites: ${hosts.joinToString(", ")}")
         probing = true
         probeResults = emptyList()
         probeTotal = hosts.size
@@ -160,6 +167,7 @@ fun BlackWallScreen(onBack: () -> Unit) {
             } else {
                 probeSummary = context.getString(R.string.xbw_probe_none)
             }
+            logText = ProbeLog.text()
             probing = false
         }
     }
@@ -406,6 +414,44 @@ fun BlackWallScreen(onBack: () -> Unit) {
                     probeResults.sortedBy { it.host }.forEach { ProbeResultRow(it) }
                     probeSummary?.let {
                         Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                    }
+                    TextButton(onClick = {
+                        ProbeLog.attach(context.filesDir)
+                        logText = ProbeLog.text()
+                        showLog = !showLog
+                    }) { Text(stringResource(if (showLog) R.string.pl_hide else R.string.pl_show)) }
+                    if (showLog) {
+                        if (logText.isBlank()) {
+                            Text(stringResource(R.string.pl_empty), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            Text(
+                                logText,
+                                fontSize = 9.sp,
+                                lineHeight = 12.sp,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState())
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                enabled = logText.isNotBlank(),
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("probe log", logText))
+                                    Toast.makeText(context, context.getString(R.string.pl_copied), Toast.LENGTH_SHORT).show()
+                                }
+                            ) { Text(stringResource(R.string.pl_copy)) }
+                            OutlinedButton(
+                                enabled = logText.isNotBlank(),
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    ProbeLog.clear()
+                                    logText = ""
+                                }
+                            ) { Text(stringResource(R.string.pl_clear)) }
+                        }
                     }
                     if (probeSummary != null && !probing) {
                         Button(onClick = { toggleBypass() }, modifier = Modifier.fillMaxWidth()) {

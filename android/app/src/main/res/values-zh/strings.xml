@@ -949,4 +949,10 @@ Android：%2$s
     <string name="se_check">检验我的配置</string>
     <string name="se_reset">重置所有调整</string>
     <string name="se_reset_done">已重置</string>
+    <string name="pl_show">显示检测日志</string>
+    <string name="pl_hide">隐藏检测日志</string>
+    <string name="pl_copy">复制日志</string>
+    <string name="pl_clear">清除日志</string>
+    <string name="pl_empty">尚未运行检测</string>
+    <string name="pl_copied">日志已复制</string>
 </resources>

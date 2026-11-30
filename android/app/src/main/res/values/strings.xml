@@ -949,4 +949,10 @@ Last Error: %5$s
     <string name="se_check">Check my configuration</string>
     <string name="se_reset">Reset all tuning</string>
     <string name="se_reset_done">Tuning reset</string>
+    <string name="pl_show">Show test log</string>
+    <string name="pl_hide">Hide test log</string>
+    <string name="pl_copy">Copy log</string>
+    <string name="pl_clear">Clear log</string>
+    <string name="pl_empty">No test has been run yet</string>
+    <string name="pl_copied">Log copied</string>
 </resources>

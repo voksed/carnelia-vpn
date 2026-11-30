@@ -949,4 +949,10 @@ Dernière erreur : %5$s
     <string name="se_check">Tester ma configuration</string>
     <string name="se_reset">Tout réinitialiser</string>
     <string name="se_reset_done">Réglages réinitialisés</string>
+    <string name="pl_show">Afficher le journal du test</string>
+    <string name="pl_hide">Masquer le journal du test</string>
+    <string name="pl_copy">Copier le journal</string>
+    <string name="pl_clear">Effacer le journal</string>
+    <string name="pl_empty">Aucun test n\'a encore été lancé</string>
+    <string name="pl_copied">Journal copié</string>
 </resources>
