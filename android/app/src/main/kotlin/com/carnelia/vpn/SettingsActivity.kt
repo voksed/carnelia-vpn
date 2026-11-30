@@ -343,6 +343,23 @@ fun MainSettingsMenu(
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = {
+                val shared = try { com.carnelia.vpn.utils.AppShare.shareInstalledApk(context) } catch (e: Exception) { false }
+                if (!shared) Toast.makeText(context, context.getString(R.string.share_app_split), Toast.LENGTH_LONG).show()
+            },
+            shape = RoundedCornerShape(28.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp)
+        ) {
+            Text(stringResource(R.string.share_app))
+        }
+        Text(
+            stringResource(R.string.share_app_note),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp)
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/voksed/ChimeraWire")))
                 } catch (e: Exception) {}

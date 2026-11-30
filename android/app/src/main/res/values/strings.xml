@@ -942,4 +942,7 @@ Last Error: %5$s
     <string name="share_applied">Strategy applied</string>
     <string name="share_on">on</string>
     <string name="share_off">off</string>
+    <string name="share_app">Share the app</string>
+    <string name="share_app_note">Sends the installed APK. It is built for arm64-v8a only, so it installs on 64-bit ARM phones and tablets.</string>
+    <string name="share_app_split">This installation is split into parts and cannot be shared as one file.</string>
 </resources>

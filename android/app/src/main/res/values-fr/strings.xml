@@ -942,4 +942,7 @@ Dernière erreur : %5$s
     <string name="share_applied">Stratégie appliquée</string>
     <string name="share_on">oui</string>
     <string name="share_off">non</string>
+    <string name="share_app">Partager l\'application</string>
+    <string name="share_app_note">Envoie l\'APK installé. Il est compilé pour arm64-v8a uniquement : il s\'installe sur les téléphones et tablettes ARM 64 bits.</string>
+    <string name="share_app_split">Cette installation est découpée en parties et ne peut pas être partagée en un seul fichier.</string>
 </resources>

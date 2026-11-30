@@ -3,4 +3,5 @@
     <!-- APK обновления скачивается в getExternalFilesDir(null) -->
     <external-files-path name="update" path="." />
     <files-path name="internal" path="." />
+    <cache-path name="share" path="share/" />
 </paths>

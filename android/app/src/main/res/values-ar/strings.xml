@@ -942,4 +942,7 @@ Android: %2$s
     <string name="share_applied">تم تطبيق الاستراتيجية</string>
     <string name="share_on">تشغيل</string>
     <string name="share_off">إيقاف</string>
+    <string name="share_app">مشاركة التطبيق</string>
+    <string name="share_app_note">يرسل ملف APK المثبّت. مبني لمعمارية arm64-v8a فقط، لذا يُثبَّت على هواتف وأجهزة لوحية ARM بـ64 بت.</string>
+    <string name="share_app_split">هذا التثبيت مقسّم إلى أجزاء ولا يمكن مشاركته كملف واحد.</string>
 </resources>
