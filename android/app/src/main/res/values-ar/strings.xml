@@ -926,4 +926,27 @@ Android: %2$s
     <string name="hy_no_test">لا مواقع محجوبة في آخر اختبار</string>
     <string name="hy_apply_note">يُطبَّق عند الاتصال التالي. يتطلب اختيار خادم VPN.</string>
     <string name="xbw_probe_applied_desync">تم تطبيق إزالة التزامن: %1$s</string>
+    <string name="bw_flow_title">كيف يعمل</string>
+    <string name="bw_flow_body">1. شغّل اختبار الحجب: يجد ما تسمح به شبكتك ويحفظه.\n2. اضغط تشغيل أسفل النتيجة للعمل دون خادم، أو فعّل الوضع الهجين لإرسال المواقع المختارة بهذه الطريقة فقط بينما يحمل VPN الباقي.\n3. يمكن تعديل كل شيء يدويًا في محرر الاستراتيجية، كما يمكنك فحص إعداداتك على قائمة المواقع.</string>
+    <string name="bw_run_found">التشغيل دون خادم بهذا الإعداد</string>
+    <string name="se_title">محرر الاستراتيجية</string>
+    <string name="se_desc">اختر طريقة إرسال مصافحة TLS واضبط كل معامل. تُحفظ التغييرات فورًا وتُستخدم عند التشغيل التالي.</string>
+    <string name="se_engine_xray">أجزاء Xray</string>
+    <string name="se_engine_desync">وكيل إزالة التزامن</string>
+    <string name="se_xray_hint">يقطع مصافحة TLS إلى قطع صغيرة بحجم عشوائي. يعمل مع Xray مباشرة ومع خادم VPN بـTLS عادي.</string>
+    <string name="se_desync_hint">وكيل خاص بتحكم أدق: تقسيم السجل وبايت عاجل وأول مقطع خارج الترتيب. يُستخدم في وضع بلا خادم والوضع الهجين.</string>
+    <string name="se_length">طول القطعة بالبايت (مثل 10-30)</string>
+    <string name="se_interval">التوقف بالمللي ثانية (مثل 10-20)</string>
+    <string name="se_record_split">تقسيم سجل TLS إلى اثنين</string>
+    <string name="se_tcp_split">التقسيم إلى مقاطع TCP</string>
+    <string name="se_oob">إرسال بايت عاجل بعد المقطع الأول</string>
+    <string name="se_disorder">إرسال المقطع الأول خارج الترتيب (TTL 1)</string>
+    <string name="se_delay">التوقف بين المقاطع بالمللي ثانية</string>
+    <string name="se_offset">الإزاحة من بداية اسم الموقع (بايت)</string>
+    <string name="se_encoded">الاستراتيجية: %1$s</string>
+    <string name="se_doh">DNS عبر HTTPS</string>
+    <string name="se_quic">إسقاط QUIC (UDP 443) ليستخدم التطبيق TCP</string>
+    <string name="se_check">فحص إعدادي</string>
+    <string name="se_reset">إعادة ضبط كل التعديلات</string>
+    <string name="se_reset_done">تمت إعادة الضبط</string>
 </resources>

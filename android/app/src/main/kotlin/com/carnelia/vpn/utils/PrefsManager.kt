@@ -48,6 +48,19 @@ object PrefsManager {
     fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         getPrefs(context).unregisterOnSharedPreferenceChangeListener(listener)
 
+    // Drop UDP/443 while desync or fragmentation is active so QUIC cannot bypass it.
+    fun isQuicBlockEnabled(context: Context): Boolean = getPrefs(context).getBoolean("block_quic", true)
+    fun setQuicBlockEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean("block_quic", enabled).apply()
+
+    /** Forgets everything the block test or the user tuned: learned fragments, desync strategy, DoH flag, QUIC drop. */
+    fun resetBypassTuning(context: Context) {
+        val prefs = getPrefs(context)
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("bypass_probe_length") || it.startsWith("bypass_probe_interval") }
+            .forEach { editor.remove(it) }
+        editor.remove("desync_strategy").remove("bypass_probe_doh").remove("block_quic").apply()
+    }
+
     // Desync strategy learned by the block test when plain fragmentation is not enough; "" = unused.
     fun getDesyncStrategy(context: Context): String = getPrefs(context).getString("desync_strategy", "") ?: ""
     fun setDesyncStrategy(context: Context, encoded: String) = getPrefs(context).edit().putString("desync_strategy", encoded).apply()

@@ -926,4 +926,27 @@ Región: %4$s
     <string name="hy_no_test">No hay sitios bloqueados en el último test</string>
     <string name="hy_apply_note">Se aplica en la próxima conexión. Requiere un servidor VPN seleccionado.</string>
     <string name="xbw_probe_applied_desync">Desincronización aplicada: %1$s</string>
+    <string name="bw_flow_title">Cómo funciona</string>
+    <string name="bw_flow_body">1. Ejecuta la prueba de bloqueos: encuentra lo que tu red deja pasar y lo guarda.\n2. Pulsa Iniciar bajo el resultado para trabajar sin servidor, o activa el modo híbrido para enviar solo los sitios elegidos así y el resto por la VPN.\n3. Todo se puede cambiar a mano en el editor de estrategia y puedes comprobar tus ajustes con la lista de sitios.</string>
+    <string name="bw_run_found">Iniciar sin servidor con esta configuración</string>
+    <string name="se_title">Editor de estrategia</string>
+    <string name="se_desc">Elige cómo se entrega el saludo TLS y ajusta cada parámetro. Los cambios se guardan al instante y se usan en el próximo inicio.</string>
+    <string name="se_engine_xray">Fragmentos de Xray</string>
+    <string name="se_engine_desync">Proxy de desincronización</string>
+    <string name="se_xray_hint">Corta el saludo TLS en trozos pequeños de tamaño aleatorio. Funciona con Xray directamente y con un servidor VPN con TLS normal.</string>
+    <string name="se_desync_hint">Proxy propio con control fino: división del registro, byte urgente y primer segmento desordenado. Se usa en modo sin servidor e híbrido.</string>
+    <string name="se_length">Longitud del trozo, bytes (p. ej. 10-30)</string>
+    <string name="se_interval">Pausa, ms (p. ej. 10-20)</string>
+    <string name="se_record_split">Dividir el registro TLS en dos</string>
+    <string name="se_tcp_split">Dividir en segmentos TCP</string>
+    <string name="se_oob">Enviar un byte urgente tras el primer segmento</string>
+    <string name="se_disorder">Enviar el primer segmento desordenado (TTL 1)</string>
+    <string name="se_delay">Pausa entre segmentos, ms</string>
+    <string name="se_offset">Desplazamiento desde el inicio del nombre (bytes)</string>
+    <string name="se_encoded">Estrategia: %1$s</string>
+    <string name="se_doh">DNS sobre HTTPS</string>
+    <string name="se_quic">Bloquear QUIC (UDP 443) para que las apps usen TCP</string>
+    <string name="se_check">Comprobar mi configuración</string>
+    <string name="se_reset">Restablecer todo</string>
+    <string name="se_reset_done">Ajustes restablecidos</string>
 </resources>

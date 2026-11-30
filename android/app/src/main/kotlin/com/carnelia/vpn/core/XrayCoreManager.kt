@@ -279,7 +279,7 @@ object XrayCoreManager {
         root.put("outbounds", buildOutbounds(context, vpnConfig))
         
         // Routing
-        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig), hybridDomains = hybridDomains(context, vpnConfig), desyncFreedom = vpnConfig.protocol == VpnProtocol.FREEDOM && desyncStrategy(context) != null, desyncHybrid = desyncActive(context, vpnConfig) && vpnConfig.protocol != VpnProtocol.FREEDOM))
+        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig) && PrefsManager.isQuicBlockEnabled(context), hybridDomains = hybridDomains(context, vpnConfig), desyncFreedom = vpnConfig.protocol == VpnProtocol.FREEDOM && desyncStrategy(context) != null, desyncHybrid = desyncActive(context, vpnConfig) && vpnConfig.protocol != VpnProtocol.FREEDOM))
 
         return root
     }
@@ -542,7 +542,9 @@ object XrayCoreManager {
         // Hybrid: QUIC to these sites is dropped (the fragmenter cannot reach it), then the sites go direct.
         if (hybridDomains.isNotEmpty()) {
             val rules1 = JSONArray().apply { HybridRouting.toXrayRules(hybridDomains).forEach { put(it) } }
-            rules.put(JSONObject().put("type", "field").put("domain", rules1).put("network", "udp").put("port", "443").put("outboundTag", TAG_BLOCKED))
+            if (blockQuic) {
+                rules.put(JSONObject().put("type", "field").put("domain", rules1).put("network", "udp").put("port", "443").put("outboundTag", TAG_BLOCKED))
+            }
             // The desync proxy speaks TCP only; other transports to these sites keep using the VPN server.
             val hybridRule = JSONObject().put("type", "field").put("domain", rules1).put("outboundTag", TAG_HYBRID)
             if (desyncHybrid) hybridRule.put("network", "tcp")

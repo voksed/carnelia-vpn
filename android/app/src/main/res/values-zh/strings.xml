@@ -926,4 +926,27 @@ Android：%2$s
     <string name="hy_no_test">上次检测中没有被封锁的网站</string>
     <string name="hy_apply_note">下次连接时生效。需要选择 VPN 服务器。</string>
     <string name="xbw_probe_applied_desync">已应用去同步：%1$s</string>
+    <string name="bw_flow_title">工作原理</string>
+    <string name="bw_flow_body">1. 运行封锁检测：它会找出你的网络放行的方式并保存。\n2. 在结果下方点击启动即可无服务器运行，或开启混合模式，只让所选网站走此方式，其余走 VPN。\n3. 所有参数都能在策略编辑器中手动调整，并可用网站列表检验你的设置。</string>
+    <string name="bw_run_found">用此配置无服务器启动</string>
+    <string name="se_title">策略编辑器</string>
+    <string name="se_desc">选择 TLS 握手的发送方式并调整每个参数。更改会立即保存，并在下次启动时生效。</string>
+    <string name="se_engine_xray">Xray 分片</string>
+    <string name="se_engine_desync">去同步代理</string>
+    <string name="se_xray_hint">把 TLS 握手切成随机大小的小块。可直接用于 Xray，也适用于普通 TLS 的 VPN 服务器。</string>
+    <string name="se_desync_hint">自带代理，控制更精细：记录拆分、紧急字节和乱序首段。用于无服务器模式和混合模式。</string>
+    <string name="se_length">分片长度，字节（例如 10-30）</string>
+    <string name="se_interval">间隔，毫秒（例如 10-20）</string>
+    <string name="se_record_split">把 TLS 记录拆成两条</string>
+    <string name="se_tcp_split">拆分为 TCP 段</string>
+    <string name="se_oob">首段之后发送紧急字节</string>
+    <string name="se_disorder">首段乱序发送（TTL 1）</string>
+    <string name="se_delay">段间间隔，毫秒</string>
+    <string name="se_offset">距站点名起点的偏移（字节）</string>
+    <string name="se_encoded">策略：%1$s</string>
+    <string name="se_doh">DNS over HTTPS</string>
+    <string name="se_quic">丢弃 QUIC（UDP 443），让应用改用 TCP</string>
+    <string name="se_check">检验我的配置</string>
+    <string name="se_reset">重置所有调整</string>
+    <string name="se_reset_done">已重置</string>
 </resources>

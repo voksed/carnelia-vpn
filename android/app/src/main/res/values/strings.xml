@@ -926,4 +926,27 @@ Last Error: %5$s
     <string name="hy_no_test">No blocked sites in the last test</string>
     <string name="hy_apply_note">Applies on the next connection. Needs a VPN server selected.</string>
     <string name="xbw_probe_applied_desync">Applied desync: %1$s</string>
+    <string name="bw_flow_title">How it works</string>
+    <string name="bw_flow_body">1. Run the block test: it finds what your network lets through and saves it.\n2. Press Start below the result to run without a server, or enable hybrid mode to send only chosen sites this way while the VPN carries the rest.\n3. Everything can be changed by hand in the strategy editor, and you can check your own settings against the site list.</string>
+    <string name="bw_run_found">Start without server with this configuration</string>
+    <string name="se_title">Strategy editor</string>
+    <string name="se_desc">Choose how the TLS hello is delivered and tune every parameter. Changes are saved at once and used on the next start.</string>
+    <string name="se_engine_xray">Xray fragments</string>
+    <string name="se_engine_desync">Desync proxy</string>
+    <string name="se_xray_hint">Cuts the TLS hello into small pieces of random size. Works with Xray directly and also with a VPN server on plain TLS.</string>
+    <string name="se_desync_hint">Own proxy with finer control: record splitting, urgent byte and out-of-order first segment. Used in serverless mode and hybrid mode.</string>
+    <string name="se_length">Piece length, bytes (for example 10-30)</string>
+    <string name="se_interval">Pause, ms (for example 10-20)</string>
+    <string name="se_record_split">Split the TLS record in two</string>
+    <string name="se_tcp_split">Split into TCP segments</string>
+    <string name="se_oob">Send an urgent byte after the first segment</string>
+    <string name="se_disorder">Send the first segment out of order (TTL 1)</string>
+    <string name="se_delay">Pause between segments, ms</string>
+    <string name="se_offset">Offset from the start of the site name (bytes)</string>
+    <string name="se_encoded">Strategy: %1$s</string>
+    <string name="se_doh">DNS over HTTPS</string>
+    <string name="se_quic">Drop QUIC (UDP 443) so apps fall back to TCP</string>
+    <string name="se_check">Check my configuration</string>
+    <string name="se_reset">Reset all tuning</string>
+    <string name="se_reset_done">Tuning reset</string>
 </resources>

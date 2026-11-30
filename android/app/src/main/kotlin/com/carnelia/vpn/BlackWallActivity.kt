@@ -36,6 +36,7 @@ import com.carnelia.vpn.core.BlackWallEngine
 import com.carnelia.vpn.core.BlackWallEngine.StealthLevel
 import com.carnelia.vpn.core.BypassProbe
 import com.carnelia.vpn.core.HybridRouting
+import com.carnelia.vpn.ui.StrategyEditorCard
 import com.carnelia.vpn.core.ConnectionState
 import com.carnelia.vpn.core.VpnGlobalState
 import com.carnelia.vpn.core.VpnProtocol
@@ -186,6 +187,26 @@ fun BlackWallScreen(onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // ── How it works ──────────────────────────────────────────────────
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(R.string.bw_flow_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        stringResource(R.string.bw_flow_body),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 18.sp
+                    )
+                }
+            }
 
             // ── Main toggle card ──────────────────────────────────────────────
             Card(
@@ -382,8 +403,16 @@ fun BlackWallScreen(onBack: () -> Unit) {
                     probeSummary?.let {
                         Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
                     }
+                    if (probeSummary != null && !probing) {
+                        Button(onClick = { toggleBypass() }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(if (bypassRunning) R.string.xbw_stop else R.string.bw_run_found))
+                        }
+                    }
                 }
             }
+
+            // ── Manual strategy editor ────────────────────────────────────────
+            StrategyEditorCard(hosts = { probeHosts() }, busy = bypassRunning)
 
             // ── Hybrid mode card ──────────────────────────────────────────────
             Card(
@@ -479,7 +508,7 @@ fun BlackWallScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun ProbeResultRow(site: BypassProbe.SiteResult) {
+internal fun ProbeResultRow(site: BypassProbe.SiteResult) {
     val verdictRes = when (site.verdict) {
         BypassProbe.Verdict.OK           -> R.string.xbw_verdict_ok
         BypassProbe.Verdict.DNS_TAMPERED -> R.string.xbw_verdict_dns

@@ -926,4 +926,27 @@ Dernière erreur : %5$s
     <string name="hy_no_test">Aucun site bloqué dans le dernier test</string>
     <string name="hy_apply_note">S\'applique à la prochaine connexion. Nécessite un serveur VPN sélectionné.</string>
     <string name="xbw_probe_applied_desync">Désynchronisation appliquée : %1$s</string>
+    <string name="bw_flow_title">Comment ça marche</string>
+    <string name="bw_flow_body">1. Lancez le test de blocage : il trouve ce que votre réseau laisse passer et l\'enregistre.\n2. Appuyez sur Démarrer sous le résultat pour fonctionner sans serveur, ou activez le mode hybride pour n\'envoyer ainsi que les sites choisis, le reste passant par le VPN.\n3. Tout se règle à la main dans l\'éditeur de stratégie et vous pouvez tester vos réglages sur la liste de sites.</string>
+    <string name="bw_run_found">Démarrer sans serveur avec cette configuration</string>
+    <string name="se_title">Éditeur de stratégie</string>
+    <string name="se_desc">Choisissez comment le hello TLS est envoyé et réglez chaque paramètre. Les changements sont enregistrés aussitôt et utilisés au prochain démarrage.</string>
+    <string name="se_engine_xray">Fragments Xray</string>
+    <string name="se_engine_desync">Proxy de désynchronisation</string>
+    <string name="se_xray_hint">Découpe le hello TLS en petits morceaux de taille aléatoire. Fonctionne directement avec Xray et avec un serveur VPN en TLS simple.</string>
+    <string name="se_desync_hint">Proxy intégré à contrôle fin : découpe de l\'enregistrement, octet urgent et premier segment désordonné. Utilisé en mode sans serveur et hybride.</string>
+    <string name="se_length">Longueur des morceaux, octets (ex. 10-30)</string>
+    <string name="se_interval">Pause, ms (ex. 10-20)</string>
+    <string name="se_record_split">Scinder l\'enregistrement TLS en deux</string>
+    <string name="se_tcp_split">Scinder en segments TCP</string>
+    <string name="se_oob">Envoyer un octet urgent après le premier segment</string>
+    <string name="se_disorder">Envoyer le premier segment dans le désordre (TTL 1)</string>
+    <string name="se_delay">Pause entre segments, ms</string>
+    <string name="se_offset">Décalage depuis le début du nom (octets)</string>
+    <string name="se_encoded">Stratégie : %1$s</string>
+    <string name="se_doh">DNS sur HTTPS</string>
+    <string name="se_quic">Bloquer QUIC (UDP 443) pour que les apps passent en TCP</string>
+    <string name="se_check">Tester ma configuration</string>
+    <string name="se_reset">Tout réinitialiser</string>
+    <string name="se_reset_done">Réglages réinitialisés</string>
 </resources>

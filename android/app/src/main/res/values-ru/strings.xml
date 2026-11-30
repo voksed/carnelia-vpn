@@ -928,4 +928,27 @@ Android: %2$s
     <string name="hy_no_test">В последнем тесте нет заблокированных сайтов</string>
     <string name="hy_apply_note">Применяется при следующем подключении. Нужен выбранный VPN-сервер.</string>
     <string name="xbw_probe_applied_desync">Применена десинхронизация: %1$s</string>
+    <string name="bw_flow_title">Как это работает</string>
+    <string name="bw_flow_body">1. Запустите тест блокировок: он находит, что пропускает ваша сеть, и сохраняет это.\n2. Нажмите «Запустить» под результатом, чтобы работать без сервера, либо включите гибридный режим: выбранные сайты идут так, остальное через VPN.\n3. Всё можно менять вручную в редакторе стратегии и проверять свои настройки на списке сайтов.</string>
+    <string name="bw_run_found">Запустить без сервера с этой конфигурацией</string>
+    <string name="se_title">Редактор стратегии</string>
+    <string name="se_desc">Выберите способ доставки TLS-приветствия и настройте каждый параметр. Изменения сохраняются сразу и применяются при следующем запуске.</string>
+    <string name="se_engine_xray">Фрагменты Xray</string>
+    <string name="se_engine_desync">Прокси десинхронизации</string>
+    <string name="se_xray_hint">Режет TLS-приветствие на мелкие куски случайного размера. Работает напрямую в Xray и с VPN-сервером на обычном TLS.</string>
+    <string name="se_desync_hint">Собственный прокси с тонким управлением: разбиение записи, urgent-байт и первый сегмент вне порядка. Используется в режиме без сервера и в гибридном.</string>
+    <string name="se_length">Длина куска, байт (например 10-30)</string>
+    <string name="se_interval">Пауза, мс (например 10-20)</string>
+    <string name="se_record_split">Разбить TLS-запись на две</string>
+    <string name="se_tcp_split">Разбить на TCP-сегменты</string>
+    <string name="se_oob">Отправить urgent-байт после первого сегмента</string>
+    <string name="se_disorder">Первый сегмент вне порядка (TTL 1)</string>
+    <string name="se_delay">Пауза между сегментами, мс</string>
+    <string name="se_offset">Смещение от начала имени сайта (байт)</string>
+    <string name="se_encoded">Стратегия: %1$s</string>
+    <string name="se_doh">DNS через HTTPS</string>
+    <string name="se_quic">Блокировать QUIC (UDP 443), чтобы приложения переходили на TCP</string>
+    <string name="se_check">Проверить мою конфигурацию</string>
+    <string name="se_reset">Сбросить все настройки</string>
+    <string name="se_reset_done">Настройки сброшены</string>
 </resources>

@@ -116,6 +116,36 @@ object BypassProbe {
         return Report(results, best, bestDesync)
     }
 
+    /**
+     * Runs exactly one configuration (Xray fragmentation or a desync strategy) against [hosts], with no
+     * ladder: the answer to "does what I configured work on this network?".
+     */
+    fun checkCurrent(
+        hosts: List<String>,
+        fragment: Strategy?,
+        desync: DesyncStrategy?,
+        onProgress: (SiteResult) -> Unit = {}
+    ): List<SiteResult> {
+        val pool = Executors.newFixedThreadPool(minOf(PARALLELISM, maxOf(hosts.size, 1)))
+        return try {
+            hosts.map { host ->
+                pool.submit<SiteResult> {
+                    val ip = systemAddresses(host).filterNot(::isBogon).firstOrNull() ?: dohAddresses(host).firstOrNull()
+                    val result = if (ip == null) {
+                        SiteResult(host, Verdict.UNREACHABLE, null, "DNS: no answer from system or DoH")
+                    } else {
+                        val error = if (desync != null) desyncAttempt(host, ip, desync) else tlsAttempt(host, ip, fragment ?: PLAIN)
+                        if (error == null) SiteResult(host, Verdict.OK, fragment, "TLS and HTTP fine ($ip)")
+                        else SiteResult(host, Verdict.UNREACHABLE, fragment, "$error ($ip)")
+                    }
+                    result.also(onProgress)
+                }
+            }.map { it.get() }
+        } finally {
+            pool.shutdown()
+        }
+    }
+
     internal fun probeHost(host: String): SiteResult {
         val systemIps = systemAddresses(host)
         val dohIps = dohAddresses(host)
