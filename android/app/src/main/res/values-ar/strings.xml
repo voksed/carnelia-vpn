@@ -926,4 +926,20 @@ Android: %2$s
     <string name="doc_hint_core">نواة VPN مفقودة أو لم تعمل. راجع الخطأ أعلاه وأبلغ عنه.</string>
     <string name="doc_hint_data">متصل لكن النقل لا يكتمل. جرّب خادمًا أو مزوّدًا آخر.</string>
     <string name="doc_hint_cutoff">متصل لكن البيانات تتوقف بعد نحو 16 كيلوبايت. يبدو أنه خنق لاستضافة أجنبية (Hetzner وDigitalOcean وVultr وOVH): استخدم خادمًا لدى مزوّد آخر أو منفذًا مختلفًا.</string>
+    <string name="share_title">مشاركة الاستراتيجية</string>
+    <string name="share_desc">أرسل لصديقك ما يعمل على شبكتك. تُشارك ثلاثة أرقام فقط: بلا خوادم أو مفاتيح أو حسابات.</string>
+    <string name="share_none">شغّل اختبار الحجب أولًا للحصول على استراتيجية.</string>
+    <string name="share_link">مشاركة الرابط</string>
+    <string name="share_qr">عرض QR</string>
+    <string name="share_import_hint">الصق رابط الاستراتيجية</string>
+    <string name="share_import">استيراد</string>
+    <string name="share_scan">مسح QR</string>
+    <string name="share_preview_title">تطبيق الاستراتيجية؟</string>
+    <string name="share_preview_body">طول الجزء %1$s بايت، التوقف %2$s مللي ثانية، DNS عبر HTTPS: %3$s. هذا يغيّر طريقة تقسيم TLS فقط، ولا يُستورد أي خادم أو مفتاح.</string>
+    <string name="share_apply">تطبيق</string>
+    <string name="share_cancel">إلغاء</string>
+    <string name="share_invalid">رابط استراتيجية غير صالح</string>
+    <string name="share_applied">تم تطبيق الاستراتيجية</string>
+    <string name="share_on">تشغيل</string>
+    <string name="share_off">إيقاف</string>
 </resources>

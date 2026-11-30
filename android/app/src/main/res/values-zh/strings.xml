@@ -926,4 +926,20 @@ Android：%2$s
     <string name="doc_hint_core">VPN 内核缺失或未能启动。请查看上方错误并反馈。</string>
     <string name="doc_hint_data">已连接，但传输无法完成。请尝试其他服务器或服务商。</string>
     <string name="doc_hint_cutoff">已连接，但数据在约 16 KB 后中断。这像是对境外托管（Hetzner、DigitalOcean、Vultr、OVH）的限速：请换用其他服务商的服务器或其他端口。</string>
+    <string name="share_title">分享策略</string>
+    <string name="share_desc">把在你的网络上有效的策略发给朋友。只分享三个数字：不含服务器、密钥或账号。</string>
+    <string name="share_none">请先运行封锁检测以获得可分享的策略。</string>
+    <string name="share_link">分享链接</string>
+    <string name="share_qr">显示二维码</string>
+    <string name="share_import_hint">粘贴策略链接</string>
+    <string name="share_import">导入</string>
+    <string name="share_scan">扫描二维码</string>
+    <string name="share_preview_title">应用该策略？</string>
+    <string name="share_preview_body">分片长度 %1$s 字节，间隔 %2$s 毫秒，DNS over HTTPS：%3$s。仅改变 TLS 的切分方式，不会导入任何服务器或密钥。</string>
+    <string name="share_apply">应用</string>
+    <string name="share_cancel">取消</string>
+    <string name="share_invalid">不是有效的策略链接</string>
+    <string name="share_applied">策略已应用</string>
+    <string name="share_on">开</string>
+    <string name="share_off">关</string>
 </resources>

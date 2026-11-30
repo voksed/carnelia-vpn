@@ -928,4 +928,20 @@ Android: %2$s
     <string name="doc_hint_core">Ядро VPN отсутствует или не запустилось. Смотрите ошибку выше и сообщите о ней.</string>
     <string name="doc_hint_data">Подключено, но передача данных не завершается. Попробуйте другой сервер или провайдера.</string>
     <string name="doc_hint_cutoff">Подключено, но данные обрываются примерно после 16 КБ. Похоже на ограничение зарубежного хостинга (Hetzner, DigitalOcean, Vultr, OVH): возьмите сервер у другого провайдера или другой порт.</string>
+    <string name="share_title">Поделиться стратегией</string>
+    <string name="share_desc">Отправьте другу то, что работает в вашей сети. Передаются только три числа: без серверов, ключей и аккаунтов.</string>
+    <string name="share_none">Сначала запустите тест блокировок, чтобы получить стратегию.</string>
+    <string name="share_link">Отправить ссылку</string>
+    <string name="share_qr">Показать QR</string>
+    <string name="share_import_hint">Вставьте ссылку на стратегию</string>
+    <string name="share_import">Импорт</string>
+    <string name="share_scan">Сканировать QR</string>
+    <string name="share_preview_title">Применить стратегию?</string>
+    <string name="share_preview_body">Длина фрагмента %1$s байт, пауза %2$s мс, DNS через HTTPS: %3$s. Меняется только способ нарезки TLS, сервер и ключ не импортируются.</string>
+    <string name="share_apply">Применить</string>
+    <string name="share_cancel">Отмена</string>
+    <string name="share_invalid">Это не ссылка на стратегию</string>
+    <string name="share_applied">Стратегия применена</string>
+    <string name="share_on">вкл.</string>
+    <string name="share_off">выкл.</string>
 </resources>

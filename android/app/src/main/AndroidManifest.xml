@@ -275,9 +275,17 @@
 
         <activity
             android:name=".BlackWallActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.ChimeraWire"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize">
+            <!-- chimerawire://strategy links only carry fragment numbers and are previewed before use -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="chimerawire" android:host="strategy" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".PrivacyPolicyActivity"

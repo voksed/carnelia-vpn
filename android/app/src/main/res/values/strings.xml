@@ -926,4 +926,20 @@ Last Error: %5$s
     <string name="doc_hint_core">A VPN core is missing or failed to start. See the error above and report it.</string>
     <string name="doc_hint_data">Connected, but the transfer does not complete. Try another server or provider.</string>
     <string name="doc_hint_cutoff">Connected, but data stops after about 16 KB. This looks like throttling of foreign hosting (Hetzner, DigitalOcean, Vultr, OVH): use a server at another provider or a different port.</string>
+    <string name="share_title">Share strategy</string>
+    <string name="share_desc">Send what works on your network to a friend. Only three numbers are shared: no servers, keys or accounts.</string>
+    <string name="share_none">Run the block test first to get a strategy to share.</string>
+    <string name="share_link">Share link</string>
+    <string name="share_qr">Show QR</string>
+    <string name="share_import_hint">Paste a strategy link</string>
+    <string name="share_import">Import</string>
+    <string name="share_scan">Scan QR</string>
+    <string name="share_preview_title">Apply strategy?</string>
+    <string name="share_preview_body">Fragment length %1$s bytes, pause %2$s ms, DNS over HTTPS: %3$s. This only changes how TLS is split; no server or key is imported.</string>
+    <string name="share_apply">Apply</string>
+    <string name="share_cancel">Cancel</string>
+    <string name="share_invalid">Not a valid strategy link</string>
+    <string name="share_applied">Strategy applied</string>
+    <string name="share_on">on</string>
+    <string name="share_off">off</string>
 </resources>
