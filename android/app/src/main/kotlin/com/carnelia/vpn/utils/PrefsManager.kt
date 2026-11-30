@@ -41,6 +41,13 @@ object PrefsManager {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
+    /** Lets the theme follow preference changes made from another screen while this one stays open. */
+    fun registerChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        getPrefs(context).registerOnSharedPreferenceChangeListener(listener)
+
+    fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        getPrefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+
     // New Features
     fun isNetShieldEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_NET_SHIELD, true) // Default On
     fun setNetShieldEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean(KEY_NET_SHIELD, enabled).apply()

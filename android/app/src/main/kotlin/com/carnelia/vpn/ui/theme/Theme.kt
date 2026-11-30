@@ -15,6 +15,11 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -208,12 +213,24 @@ fun ChimeraTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val currentThemeIndex = themeIndex ?: PrefsManager.getThemeIndex(context)
+    // Read the stored theme and Material You flag reactively: an already open screen must repaint
+    // when they change elsewhere, instead of keeping the palette it was first composed with.
+    var storedIndex by remember { mutableStateOf(PrefsManager.getThemeIndex(context)) }
+    var dynamicEnabled by remember { mutableStateOf(PrefsManager.isDynamicColorEnabled(context)) }
+    DisposableEffect(context) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            storedIndex = PrefsManager.getThemeIndex(context)
+            dynamicEnabled = PrefsManager.isDynamicColorEnabled(context)
+        }
+        PrefsManager.registerChangeListener(context, listener)
+        onDispose { PrefsManager.unregisterChangeListener(context, listener) }
+    }
+    val currentThemeIndex = themeIndex ?: storedIndex
     val theme = AppTheme.entries.getOrElse(currentThemeIndex) { AppTheme.DARK }
 
     // Material You: when enabled on Android 12+, derive the scheme from the system wallpaper,
     // keeping the selected theme's light/dark base. Otherwise use the brand ember/teal palette.
-    val colorScheme = if (PrefsManager.isDynamicColorEnabled(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val colorScheme = if (dynamicEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (theme.isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         theme.colorScheme

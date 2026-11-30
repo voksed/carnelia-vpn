@@ -1394,8 +1394,8 @@ fun ServerSelectionDialog(
         Dialog(onDismissRequest = onDismiss) {
             Card(
                  modifier = Modifier.fillMaxWidth().fillMaxHeight(0.85f),
-                 shape = RoundedCornerShape(24.dp),
-                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                 shape = RoundedCornerShape(28.dp),
+                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                     // Header
@@ -1424,29 +1424,26 @@ fun ServerSelectionDialog(
                     
                     // Add Tools
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                        FilledTonalButton(
                             onClick = onImportClipboard,
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                             Icon(Icons.Default.ContentPaste, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                             Icon(Icons.Default.ContentPaste, null, modifier = Modifier.size(20.dp))
                         }
-                        Button(
+                        FilledTonalButton(
                             onClick = onScanQr,
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                             Icon(Icons.Default.QrCodeScanner, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                             Icon(Icons.Default.QrCodeScanner, null, modifier = Modifier.size(20.dp))
                         }
-                        Button(
+                        FilledTonalButton(
                             onClick = { showManualAdd = true },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                             Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                             Icon(Icons.Default.Edit, null, modifier = Modifier.size(20.dp))
                         }
                     }
 

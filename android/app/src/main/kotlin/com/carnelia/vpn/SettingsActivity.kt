@@ -769,7 +769,7 @@ fun SecuritySettings(context: Context) {
                     context.startActivity(intent)
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.kill_switch_system), color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -1005,148 +1005,98 @@ fun DropdownSettingItem(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ConnectionSettings(context: Context) {
-    // State
     var splitTunneling by remember { mutableStateOf(PrefsManager.isSplitTunnelingEnabled(context)) }
     var splitTunnelMode by remember { mutableStateOf(PrefsManager.getSplitTunnelMode(context)) }
     var dnsServer by remember { mutableStateOf(PrefsManager.getDnsServer(context)) }
 
-    Column(modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
-        
-        // Split Tunneling
+    val dnsPresets = listOf(
+        "Google" to "8.8.8.8",
+        "Cloudflare" to "1.1.1.1",
+        "AdGuard" to "94.140.14.14",
+        "Quad9" to "9.9.9.9"
+    )
+
+    Column(
+        modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Split tunneling
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.split_tunneling_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.split_tunneling_summary), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
+                    Spacer(Modifier.width(12.dp))
                     Switch(
                         checked = splitTunneling,
-                        onCheckedChange = { 
-                            splitTunneling = it 
+                        onCheckedChange = {
+                            splitTunneling = it
                             PrefsManager.setSplitTunnelingEnabled(context, it)
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.primary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+                        }
                     )
                 }
-                
                 if (splitTunneling) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                         Button(
-                            onClick = {
-                                splitTunnelMode = "allow"
-                                PrefsManager.setSplitTunnelMode(context, "allow")
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = if (splitTunnelMode == "allow") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-                        ) { Text(stringResource(R.string.mode_allow), fontSize = 10.sp, color = if (splitTunnelMode == "allow") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
-
-                        Button(
-                            onClick = {
-                                splitTunnelMode = "disallow"
-                                PrefsManager.setSplitTunnelMode(context, "disallow")
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = if (splitTunnelMode == "disallow") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-                        ) { Text(stringResource(R.string.mode_disallow), fontSize = 10.sp, color = if (splitTunnelMode == "disallow") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        val modes = listOf("allow" to R.string.mode_allow, "disallow" to R.string.mode_disallow)
+                        modes.forEachIndexed { index, (mode, label) ->
+                            SegmentedButton(
+                                selected = splitTunnelMode == mode,
+                                onClick = {
+                                    splitTunnelMode = mode
+                                    PrefsManager.setSplitTunnelMode(context, mode)
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size)
+                            ) { Text(stringResource(label), maxLines = 2, fontSize = 12.sp) }
+                        }
                     }
-                    Button(
-                        onClick = { 
-                            context.startActivity(Intent(context, AppSelectionActivity::class.java))
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                    FilledTonalButton(
+                        onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) },
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.select_apps), color = MaterialTheme.colorScheme.primary)
-                    }
+                    ) { Text(stringResource(R.string.select_apps)) }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         // DNS
         Card(
-             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-             modifier = Modifier.fillMaxWidth()
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-             Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.dns_server_label), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // DNS Presets Row 1
-                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                     Button(
-                        onClick = {
-                            dnsServer = "8.8.8.8"
-                            PrefsManager.setDnsServer(context, "8.8.8.8")
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (dnsServer == "8.8.8.8") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    ) { Text("Google", fontSize = 10.sp) }
-                    
-                    Button(
-                        onClick = {
-                            dnsServer = "1.1.1.1"
-                            PrefsManager.setDnsServer(context, "1.1.1.1")
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (dnsServer == "1.1.1.1") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    ) { Text("Cloudflare", fontSize = 10.sp) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    dnsPresets.forEach { (name, ip) ->
+                        FilterChip(
+                            selected = dnsServer == ip,
+                            onClick = {
+                                dnsServer = ip
+                                PrefsManager.setDnsServer(context, ip)
+                            },
+                            label = { Text(name) }
+                        )
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // DNS Presets Row 2
-                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                     Button(
-                        onClick = {
-                            dnsServer = "94.140.14.14" // AdGuard Default
-                            PrefsManager.setDnsServer(context, "94.140.14.14")
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (dnsServer == "94.140.14.14") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    ) { Text("AdGuard", fontSize = 10.sp) }
-                    
-                    Button(
-                        onClick = {
-                            dnsServer = "9.9.9.9" // Quad9
-                            PrefsManager.setDnsServer(context, "9.9.9.9")
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (dnsServer == "9.9.9.9") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    ) { Text("Quad9", fontSize = 10.sp) }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                
                 OutlinedTextField(
                     value = dnsServer,
-                    onValueChange = { 
-                        dnsServer = it 
+                    onValueChange = {
+                        dnsServer = it
                         PrefsManager.setDnsServer(context, it)
                     },
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = MaterialTheme.colorScheme.onSurface),
-                    label = { Text(stringResource(R.string.dns_ip_label), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    label = { Text(stringResource(R.string.dns_ip_label)) }
                 )
-             }
+            }
         }
     }
 }
@@ -2177,7 +2127,7 @@ fun BackupDialog(context: Context, onDismiss: () -> Unit) {
                     Text(msg, color = if (msg.startsWith("Error") || msg.startsWith("Ошибка")) MaterialTheme.colorScheme.error else Color(0xFF00CC66), fontSize = 12.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    FilledTonalButton(
                         onClick = {
                             if (password.length >= 4) {
                                 val sdf = java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US)
@@ -2185,18 +2135,16 @@ fun BackupDialog(context: Context, onDismiss: () -> Unit) {
                             } else status = strPasswordMin
                         },
                         enabled = !isWorking,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        modifier = Modifier.weight(1f)
                     ) { Text(stringResource(R.string.backup_export_action), fontSize = 13.sp) }
-                    Button(
+                    FilledTonalButton(
                         onClick = {
                             if (password.length >= 4) {
                                 importLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                             } else status = strPasswordMin
                         },
                         enabled = !isWorking,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        modifier = Modifier.weight(1f)
                     ) { Text(stringResource(R.string.backup_import_action), fontSize = 13.sp) }
                 }
             }
