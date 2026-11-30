@@ -922,8 +922,8 @@ Dernière erreur : %5$s
     <string name="hy_title">Mode hybride</string>
     <string name="hy_desc">Les sites de la liste sortent directement avec désynchronisation TLS, le reste passe par votre serveur VPN.</string>
     <string name="hy_hint">Sites (un par ligne)</string>
-    <string name="hy_add_tiktok">Ajouter TikTok</string>
     <string name="hy_from_test">Du dernier test</string>
     <string name="hy_no_test">Aucun site bloqué dans le dernier test</string>
     <string name="hy_apply_note">S\'applique à la prochaine connexion. Nécessite un serveur VPN sélectionné.</string>
+    <string name="xbw_probe_applied_desync">Désynchronisation appliquée : %1$s</string>
 </resources>

@@ -4,6 +4,9 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import com.carnelia.vpn.core.desync.AndroidSocketControl
+import com.carnelia.vpn.core.desync.DesyncSender
+import com.carnelia.vpn.core.desync.DesyncStrategy
 import java.net.InetAddress
 import java.util.concurrent.Executors
 import java.net.InetSocketAddress
@@ -50,10 +53,12 @@ object BypassProbe {
         val host: String,
         val verdict: Verdict,
         val strategy: Strategy?,
-        val detail: String
+        val detail: String,
+        /** First desync strategy (TTL, urgent byte, record split) that also got through, when tried. */
+        val desync: DesyncStrategy? = null
     )
 
-    data class Report(val sites: List<SiteResult>, val best: Strategy?)
+    data class Report(val sites: List<SiteResult>, val best: Strategy?, val bestDesync: DesyncStrategy? = null)
 
     val DEFAULT_HOSTS = listOf(
         "www.youtube.com", "discord.com", "www.instagram.com",
@@ -107,7 +112,8 @@ object BypassProbe {
             .mapNotNull { it.strategy?.takeIf { s -> s.length != null } }
             .groupingBy { it }.eachCount()
             .maxByOrNull { it.value }?.key
-        return Report(results, best)
+        val bestDesync = results.mapNotNull { it.desync }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        return Report(results, best, bestDesync)
     }
 
     internal fun probeHost(host: String): SiteResult {
@@ -139,20 +145,39 @@ object BypassProbe {
 
     private fun escalate(host: String, ip: String, prefix: String): SiteResult {
         var lastError = "plain TLS failed"
+        var winner: Strategy? = null
         for (strategy in LADDER) {
             val err = tlsAttempt(host, ip, strategy)
-            if (err == null && tlsAttempt(host, ip, strategy) == null) {
-                return SiteResult(host, Verdict.SNI_BLOCKED, strategy, "${prefix}works with ${strategy.label}")
-            }
+            if (err == null && tlsAttempt(host, ip, strategy) == null) { winner = strategy; break }
             if (err != null) lastError = err
         }
-        return SiteResult(host, Verdict.UNREACHABLE, null, "${prefix}no strategy worked ($lastError)")
+        // The desync ladder is also run for blocked hosts, so the report shows which techniques this
+        // network accepts even when plain fragmentation already works.
+        val desyncOk = DesyncStrategy.LADDER
+            .filter { !it.needsSocketControl || AndroidSocketControl.createOrNull() != null }
+            .filter { desyncAttempt(host, ip, it) == null }
+        val desync = desyncOk.firstOrNull()
+        val desyncNote = if (desyncOk.isEmpty()) "" else "; desync ok: ${desyncOk.joinToString(" | ") { it.label }}"
+        return when {
+            winner != null -> SiteResult(host, Verdict.SNI_BLOCKED, winner, "${prefix}works with ${winner.label}$desyncNote", desync)
+            desync != null -> SiteResult(host, Verdict.SNI_BLOCKED, null, "${prefix}only desync works: ${desync.label}$desyncNote", desync)
+            else -> SiteResult(host, Verdict.UNREACHABLE, null, "${prefix}no strategy worked ($lastError)")
+        }
     }
 
     /** Returns null on success, otherwise a short failure description. */
-    internal fun tlsAttempt(host: String, ip: String, strategy: Strategy): String? {
+    internal fun tlsAttempt(host: String, ip: String, strategy: Strategy): String? =
+        attempt(host, ip) { sock, data -> writeFragmented(sock.getOutputStream(), data, strategy) }
+
+    /** Same handshake and HTTP check as [tlsAttempt], delivering the first record with a desync strategy. */
+    internal fun desyncAttempt(host: String, ip: String, strategy: DesyncStrategy): String? {
+        val control = AndroidSocketControl.createOrNull()
+        return attempt(host, ip) { sock, data -> DesyncSender.send(sock, data, strategy, control) }
+    }
+
+    private fun attempt(host: String, ip: String, send: (Socket, ByteArray) -> Unit): String? {
         val relay = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
-        val pump = Thread { runRelay(relay, ip, strategy) }.apply { isDaemon = true; start() }
+        val pump = Thread { runRelay(relay, ip, send) }.apply { isDaemon = true; start() }
         return try {
             val raw = Socket()
             raw.connect(InetSocketAddress("127.0.0.1", relay.localPort), CONNECT_TIMEOUT_MS)
@@ -179,7 +204,7 @@ object BypassProbe {
         }
     }
 
-    private fun runRelay(relay: ServerSocket, ip: String, strategy: Strategy) {
+    private fun runRelay(relay: ServerSocket, ip: String, send: (Socket, ByteArray) -> Unit) {
         try {
             relay.accept().use { client ->
                 Socket().use { upstream ->
@@ -188,7 +213,7 @@ object BypassProbe {
                     val up = upstream.getOutputStream()
                     val cin = client.getInputStream()
                     val first = readFirstRecord(cin)
-                    if (first != null) writeFragmented(up, first, strategy)
+                    if (first != null) send(upstream, first)
                     val back = Thread { copy(upstream.getInputStream(), client.getOutputStream()) }
                         .apply { isDaemon = true; start() }
                     copy(cin, up)

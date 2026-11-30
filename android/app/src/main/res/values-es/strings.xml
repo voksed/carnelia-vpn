@@ -922,8 +922,8 @@ Región: %4$s
     <string name="hy_title">Modo híbrido</string>
     <string name="hy_desc">Los sitios de la lista salen directos con desincronización TLS; el resto usa tu servidor VPN.</string>
     <string name="hy_hint">Sitios (uno por línea)</string>
-    <string name="hy_add_tiktok">Añadir TikTok</string>
     <string name="hy_from_test">Del último test</string>
     <string name="hy_no_test">No hay sitios bloqueados en el último test</string>
     <string name="hy_apply_note">Se aplica en la próxima conexión. Requiere un servidor VPN seleccionado.</string>
+    <string name="xbw_probe_applied_desync">Desincronización aplicada: %1$s</string>
 </resources>

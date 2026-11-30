@@ -48,6 +48,10 @@ object PrefsManager {
     fun unregisterChangeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         getPrefs(context).unregisterOnSharedPreferenceChangeListener(listener)
 
+    // Desync strategy learned by the block test when plain fragmentation is not enough; "" = unused.
+    fun getDesyncStrategy(context: Context): String = getPrefs(context).getString("desync_strategy", "") ?: ""
+    fun setDesyncStrategy(context: Context, encoded: String) = getPrefs(context).edit().putString("desync_strategy", encoded).apply()
+
     // Hybrid mode: listed domains go direct with desync, the rest through the VPN server.
     fun isHybridEnabled(context: Context): Boolean = getPrefs(context).getBoolean("hybrid_enabled", false)
     fun setHybridEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean("hybrid_enabled", enabled).apply()

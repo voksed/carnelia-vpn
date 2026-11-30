@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
+import com.carnelia.vpn.core.desync.DesyncProxy
+import com.carnelia.vpn.core.desync.DesyncStrategy
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -102,6 +104,7 @@ object XrayCoreManager {
             validateConfig(config)
             
             // 3. Generate Config
+            syncDesyncProxy(context, config)
             val configJson = buildConfig(context, config)
             
             AppLogger.log("Xray Config Generated")
@@ -241,6 +244,7 @@ object XrayCoreManager {
     }
 
     fun stopCore() {
+        DesyncProxy.stop()
         if (xrayProcess != null) {
             AppLogger.log("XrayCoreManager: Stopping process...")
             streamJob?.cancel()
@@ -275,7 +279,7 @@ object XrayCoreManager {
         root.put("outbounds", buildOutbounds(context, vpnConfig))
         
         // Routing
-        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig), hybridDomains = hybridDomains(context, vpnConfig)))
+        root.put("routing", buildRouting(context, blockQuic = isFragmenting(context, vpnConfig), hybridDomains = hybridDomains(context, vpnConfig), desyncFreedom = vpnConfig.protocol == VpnProtocol.FREEDOM && desyncStrategy(context) != null, desyncHybrid = desyncActive(context, vpnConfig) && vpnConfig.protocol != VpnProtocol.FREEDOM))
 
         return root
     }
@@ -464,13 +468,15 @@ object XrayCoreManager {
 
         addFragmentDialerIfUsed(context, outbounds)
         if (hybridDomains(context, vpnConfig).isNotEmpty()) {
-            // Sites on the hybrid list leave the phone directly, with the TLS hello fragmented.
-            outbounds.put(
-                JSONObject()
-                    .put("tag", TAG_HYBRID)
-                    .put("protocol", "freedom")
+            // Sites on the hybrid list leave the phone directly, with the TLS hello desynchronised.
+            val hybrid = JSONObject().put("tag", TAG_HYBRID)
+            if (desyncStrategy(context) != null) {
+                desyncSocksOutbound(hybrid)
+            } else {
+                hybrid.put("protocol", "freedom")
                     .put("settings", JSONObject().put("domainStrategy", "UseIP").put("fragment", fragmentSettings(context)))
-            )
+            }
+            outbounds.put(hybrid)
         }
 
         // 3. Direct
@@ -501,7 +507,13 @@ object XrayCoreManager {
         return HybridRouting.parseDomains(PrefsManager.getHybridDomains(context))
     }
 
-    private fun buildRouting(context: Context, blockQuic: Boolean = false, hybridDomains: List<String> = emptyList()): JSONObject {
+    private fun buildRouting(
+        context: Context,
+        blockQuic: Boolean = false,
+        hybridDomains: List<String> = emptyList(),
+        desyncFreedom: Boolean = false,
+        desyncHybrid: Boolean = false
+    ): JSONObject {
         val routing = JSONObject()
         
         // Domain Strategy
@@ -531,7 +543,10 @@ object XrayCoreManager {
         if (hybridDomains.isNotEmpty()) {
             val rules1 = JSONArray().apply { HybridRouting.toXrayRules(hybridDomains).forEach { put(it) } }
             rules.put(JSONObject().put("type", "field").put("domain", rules1).put("network", "udp").put("port", "443").put("outboundTag", TAG_BLOCKED))
-            rules.put(JSONObject().put("type", "field").put("domain", rules1).put("outboundTag", TAG_HYBRID))
+            // The desync proxy speaks TCP only; other transports to these sites keep using the VPN server.
+            val hybridRule = JSONObject().put("type", "field").put("domain", rules1).put("outboundTag", TAG_HYBRID)
+            if (desyncHybrid) hybridRule.put("network", "tcp")
+            rules.put(hybridRule)
             AppLogger.log("Hybrid: ${hybridDomains.size} domains go direct with TLS desync")
         }
 
@@ -552,6 +567,11 @@ object XrayCoreManager {
             domainBlockRule.put("domain", JSONArray().apply { blockedDomains.forEach { put(it) } })
             domainBlockRule.put("outboundTag", TAG_BLOCKED)
             rules.put(domainBlockRule)
+        }
+
+        // Serverless desync: the proxy handles TCP, so UDP (DNS, NTP) leaves directly.
+        if (desyncFreedom) {
+            rules.put(JSONObject().put("type", "field").put("network", "udp").put("outboundTag", TAG_DIRECT))
         }
 
         // Default rule — all traffic to effective proxy
@@ -605,6 +625,31 @@ object XrayCoreManager {
         }
     }
 
+    /** The learned desync strategy when one is stored, otherwise null (plain Xray fragmentation is used). */
+    private fun desyncStrategy(context: Context): DesyncStrategy? =
+        PrefsManager.getDesyncStrategy(context).takeIf { it.isNotEmpty() }?.let { DesyncStrategy.decode(it) }
+
+    /** Desync applies to serverless mode and to the hybrid list, the two places traffic leaves directly. */
+    private fun desyncActive(context: Context, vpnConfig: VpnServerConfig): Boolean =
+        desyncStrategy(context) != null &&
+            (vpnConfig.protocol == VpnProtocol.FREEDOM || hybridDomains(context, vpnConfig).isNotEmpty())
+
+    private fun syncDesyncProxy(context: Context, vpnConfig: VpnServerConfig) {
+        val strategy = desyncStrategy(context)
+        if (strategy != null && desyncActive(context, vpnConfig)) {
+            DesyncProxy.start(strategy, PrefsManager.isProbeDohNeeded(context))
+        } else {
+            DesyncProxy.stop()
+        }
+    }
+
+    private fun desyncSocksOutbound(outbound: JSONObject) {
+        outbound.put("protocol", "socks")
+        outbound.put("settings", JSONObject().put("servers", JSONArray().put(
+            JSONObject().put("address", "127.0.0.1").put("port", DesyncProxy.PORT)
+        )))
+    }
+
     /**
      * Fragment settings shared by every fragmenting path. Black Wall levels set the base
      * aggressiveness; a strategy measured by BypassProbe on this network beats the preset.
@@ -645,6 +690,10 @@ object XrayCoreManager {
      * Wall level and is always applied here, since fragmentation is the mode's only purpose.
      */
     private fun configureFreedom(context: Context, outbound: JSONObject) {
+        if (desyncStrategy(context) != null) {
+            desyncSocksOutbound(outbound)
+            return
+        }
         outbound.put("protocol", "freedom")
 
         val fragment = fragmentSettings(context)

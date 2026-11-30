@@ -144,9 +144,14 @@ fun BlackWallScreen(onBack: () -> Unit) {
                 context, report.sites.filter { it.verdict == BypassProbe.Verdict.SNI_BLOCKED }.map { it.host }.toSet()
             )
             val best = report.best
+            val bestDesync = report.bestDesync
             if (best != null) {
                 PrefsManager.setProbedFragment(context, best.xrayLength, best.xrayInterval)
+                PrefsManager.setDesyncStrategy(context, "")
                 probeSummary = context.getString(R.string.xbw_probe_applied, best.label)
+            } else if (bestDesync != null) {
+                PrefsManager.setDesyncStrategy(context, bestDesync.encode())
+                probeSummary = context.getString(R.string.xbw_probe_applied_desync, bestDesync.label)
             } else {
                 probeSummary = context.getString(R.string.xbw_probe_none)
             }
@@ -419,11 +424,6 @@ fun BlackWallScreen(onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth()
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            FilterChip(
-                                selected = false,
-                                onClick = { saveHybrid(HybridRouting.merge(hybridText, HybridRouting.TIKTOK_PRESET)) },
-                                label = { Text(stringResource(R.string.hy_add_tiktok)) }
-                            )
                             FilterChip(
                                 selected = false,
                                 onClick = {

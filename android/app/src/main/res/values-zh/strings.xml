@@ -922,8 +922,8 @@ Android：%2$s
     <string name="hy_title">混合模式</string>
     <string name="hy_desc">名单内的网站直连并使用 TLS 去同步，其余流量走你的 VPN 服务器。</string>
     <string name="hy_hint">网站（每行一个）</string>
-    <string name="hy_add_tiktok">添加 TikTok</string>
     <string name="hy_from_test">来自上次检测</string>
     <string name="hy_no_test">上次检测中没有被封锁的网站</string>
     <string name="hy_apply_note">下次连接时生效。需要选择 VPN 服务器。</string>
+    <string name="xbw_probe_applied_desync">已应用去同步：%1$s</string>
 </resources>

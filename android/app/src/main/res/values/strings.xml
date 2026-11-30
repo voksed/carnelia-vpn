@@ -922,8 +922,8 @@ Last Error: %5$s
     <string name="hy_title">Hybrid mode</string>
     <string name="hy_desc">Listed sites go straight out with TLS desync, everything else uses your VPN server.</string>
     <string name="hy_hint">Sites (one per line)</string>
-    <string name="hy_add_tiktok">Add TikTok</string>
     <string name="hy_from_test">From last test</string>
     <string name="hy_no_test">No blocked sites in the last test</string>
     <string name="hy_apply_note">Applies on the next connection. Needs a VPN server selected.</string>
+    <string name="xbw_probe_applied_desync">Applied desync: %1$s</string>
 </resources>

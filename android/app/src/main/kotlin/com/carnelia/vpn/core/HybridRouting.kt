@@ -6,11 +6,6 @@ package com.carnelia.vpn.core
  */
 object HybridRouting {
 
-    /** Domains TikTok uses; adding the service by name saves hunting for its CDN hosts. */
-    val TIKTOK_PRESET = listOf(
-        "tiktok.com", "tiktokv.com", "tiktokcdn.com", "byteoversea.com", "ibytedtos.com", "ibyteimg.com", "muscdn.com"
-    )
-
     /** Valid, de-duplicated hostnames from free-form text; a leading "www." is dropped so subdomains match. */
     fun parseDomains(text: String): List<String> =
         BypassProbe.parseHosts(text).map { it.removePrefix("www.") }.distinct()
