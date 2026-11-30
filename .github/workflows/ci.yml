@@ -20,14 +20,14 @@ jobs:
       KEY_ALIAS: ci
       KEY_PASSWORD: ci-throwaway
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu runners ship the Android SDK with licenses accepted; only add what the build pins.
       - name: Install SDK platform
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"'
       - uses: gradle/actions/setup-gradle@v4
       - name: Create a throwaway signing key
         working-directory: android/app
