@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) · [Русский](PRIVACY.ru.md) · [Español](PRIVACY.es.md) · [中文](PRIVACY.zh.md) · [العربية](PRIVACY.ar.md) · **Français**
 
-**Dernière mise à jour :** juillet 2026
+**Dernière mise à jour :** décembre 2026
 
 ---
 
@@ -40,6 +40,7 @@ L'appli enregistre les données **uniquement sur votre appareil** via Android Sh
 | Paramètres (Kill Switch, fragmentation, bruit, etc.) | SharedPreferences | Préférences de l'appli |
 | Journaux du cœur (facultatif) | Stockage interne | Débogage — supprimés à la désinstallation de l'appli |
 | Sauvegarde chiffrée des serveurs (facultative) | Fichier que vous choisissez | AES-256, protégée par votre mot de passe |
+| Journal du test de blocage et réglages appris | Stockage interne | Réappliquer ce qui fonctionne sur votre réseau ; le journal peut être effacé |
 
 Ces données **ne quittent jamais votre appareil** et ne nous sont accessibles en aucune circonstance.
 
@@ -48,6 +49,21 @@ Ces données **ne quittent jamais votre appareil** et ne nous sont accessibles e
 ## Abonnements (Subscription URL)
 
 Si vous ajoutez une URL d'abonnement, l'appli contacte régulièrement cette adresse pour récupérer une liste de serveurs à jour. Cette requête part **directement** de votre appareil vers le serveur d'abonnement — nous ne sommes pas un intermédiaire et ne voyons ni la requête ni la réponse. La manière dont ce serveur d'abonnement traite les données relève de la responsabilité de son fournisseur, pas de la nôtre.
+
+---
+
+## Requêtes que l'application fait d'elle-même
+
+Ces services reçoivent votre adresse IP comme n'importe quel site. Nous ne recevons rien.
+
+- **Au démarrage :** GitHub Releases (`api.github.com`) pour chercher une mise à jour.
+- **Test de blocage**, quand vous le lancez : les sites de votre liste et DNS sur HTTPS vers `1.1.1.1`.
+- **Contournement et DNS :** les serveurs DNS choisis (AdGuard si l'option est active) ; DNS sur HTTPS vers `1.1.1.1` et `8.8.8.8` si des réponses falsifiées sont détectées.
+- **« Pourquoi ça ne se connecte pas ? »**, quand vous le lancez : `1.1.1.1`, `dns.google`, votre serveur et, une fois connecté, `speed.cloudflare.com`.
+- **Mode bruit / Black Wall Wraith**, s'il est activé : requêtes périodiques vers des sites populaires (Bing, Cloudflare, statiques Google).
+- **Outils et extras**, seulement à l'usage : test de fuites (`api.ipify.org`, `ipapi.co`), empreinte et écran de débogage (`ip-api.com`, en HTTP non chiffré), carte du trafic (`ipwho.is`), carte et recherche pour la falsification GPS (OpenStreetMap, Google), inscription WARP (Cloudflare), tests de connectivité (`connectivitycheck.gstatic.com`).
+
+Le rapport de problème est créé sur l'appareil, clés, mots de passe, IP et domaines masqués, et n'en sort que si vous le copiez ou le partagez.
 
 ---
 
@@ -65,6 +81,9 @@ L'appli demande les autorisations suivantes :
 |---|---|
 | `BIND_VPN_SERVICE` | Créer le tunnel VPN via l'API VpnService d'Android |
 | `INTERNET` | Se connecter au serveur VPN et télécharger les abonnements |
+| `CAMERA` *(facultatif)* | Scanner des QR codes de configuration |
+| `QUERY_ALL_PACKAGES` | Lister les applications pour le tunnel fractionné et le pare-feu |
+| `REQUEST_INSTALL_PACKAGES` | Installer les mises à jour que vous acceptez |
 | `FOREGROUND_SERVICE` | Garder le VPN actif en arrière-plan, écran éteint |
 | `RECEIVE_BOOT_COMPLETED` | Connexion auto au démarrage de l'appareil (si activée) |
 | `ACCESS_FINE_LOCATION` *(facultative)* | Uniquement pour la falsification GPS (GeoSpoof) — demandée séparément |

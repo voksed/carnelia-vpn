@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="logo.svg" width="120" alt="ChimeraWire Logo"/>
-
 # ChimeraWire
 
-**عميل VPN مجاني ومتعدّد النوى لنظام Android لتجاوز الرقابة. مبنيّ من الصفر.**
+**عميل VPN مجاني متعدد الأنوية لأندرويد لتجاوز الرقابة، مع تجاوز محلي مدمج لا يحتاج إلى خادم.**
 
 [![Android](https://img.shields.io/badge/Android-8%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/voksed/ChimeraWire)
-[![Cores](https://img.shields.io/badge/Cores-Xray%20%7C%20sing--box%20%7C%20AmneziaWG-FF6B35?style=flat-square)](https://github.com/XTLS/Xray-core)
+[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-555?style=flat-square)](https://github.com/voksed/ChimeraWire/releases/latest)
+[![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20·%20Material%203-FFB690?style=flat-square)](https://developer.android.com/jetpack/compose)
+[![CI](https://github.com/voksed/ChimeraWire/actions/workflows/ci.yml/badge.svg)](https://github.com/voksed/ChimeraWire/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.2.2-success?style=flat-square)](https://github.com/voksed/ChimeraWire/releases)
+[![Version](https://img.shields.io/badge/Version-1.2.4-success?style=flat-square)](https://github.com/voksed/ChimeraWire/releases/latest)
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [中文](README.zh.md) · **العربية** · [Français](README.fr.md)
 
@@ -17,69 +17,102 @@
 
 ---
 
-## ما هو؟
+## ما هو
 
-ChimeraWire هو عميل Android لتجاوز الرقابة، مكتوب من الصفر بلغة Kotlin و Jetpack Compose فوق `VpnService` الأصلي. لا واجهة منسوخة — كود ومعمارية خاصّة به. يحمل بداخله عدة نوى أصلية ويبدّل بينها حسب بروتوكول الخادم.
+**ChimeraWire** عميل أندرويد مكتوب من الصفر بـ Kotlin و Jetpack Compose فوق `VpnService` الأصلي. يضم عدة أنوية أصلية ويختار المناسبة لخادمك: VLESS/REALITY وWireGuard وAmneziaWG وHysteria2 وTUIC وWARP. ويستطيع محرك **Black Wall** تجاوز الحجب حسب اسم الموقع دون أي خادم.
 
 ---
 
-## النوى
+## الجديد في 1.2.4
 
-| النواة | المكتبة الأصلية | مسؤولة عن |
-|---|---|---|
-| **Xray-core** | `libxray_core.so` | VLESS / VMess / Trojan / Shadowsocks / WireGuard |
-| **sing-box** | `libsingbox.so` | Hysteria2 / TUIC / وسائل النقل الحديثة |
-| **AmneziaWG** | `libamneziawg.so` | تمويه AWG أصلي (Jc / S1-S4 / H1-H4 / I1-I5) |
-| **Hysteria2** | `libhysteria2.so` | بروتوكول Hysteria2 عبر QUIC |
-| **hev-socks5-tunnel** | `libhev-socks5-tunnel.so` | tun2socks للبروتوكولات الوكيلة |
-| **Cloudflare WARP** | (WireGuard) | تسجيل WARP والاتصال به |
+- أُعيد بناء Black Wall حول **اختبار الحجب** الذي يجد تقنية تعمل على شبكتك ويتحقق منها بتحميل صفحة حقيقية
+- **محرر الاستراتيجية** و**الوضع الهجين** (المواقع المختارة مباشرة والباقي عبر VPN) وسجل الاختبار
+- إصلاح الأعطال: جسر النفق صار **hev-socks5-tunnel مبنيًا من المصدر**
+- يعيد VPN الاتصال تلقائيًا عند تغيّر الشبكة
+- **تقرير مشكلة** مع إخفاء البيانات الحساسة وفحص «لماذا لا يتصل؟»
+- arm64-v8a فقط؛ أزيلت المكتبة المغلقة ودردشة P2P
+
+---
+
+## Black Wall: تجاوز دون خادم
+
+كثيرًا ما يحجب المزوّدون موقعًا بقراءة اسمه (SNI) في أول حزمة TLS. يغيّر Black Wall طريقة إرسال هذه الحزمة (قطع صغيرة، تقسيم سجل TLS، بايت عاجل، مقطع خارج الترتيب) كي لا يتعرف عليها المرشّح بينما يستلمها الموقع كاملة.
+
+1. **الاختبار**: فحص DNS وTCP وTLS لمواقع قائمتك؛ تُجرَّب التقنيات مرارًا ولا يُحتفظ إلا بما يحمّل صفحة حقيقية، لكل من Wi-Fi والشبكة الخلوية على حدة
+2. **التشغيل** دون خادم، أو تفعيل **الوضع الهجين** فوق خادم VPN
+3. **الضبط** يدويًا في محرر الاستراتيجية وفحص إعداداتك على مواقعك
+
+### ما لا يفعله
+
+- **ليس خصوصية**: دون خادم VPN يظل المزوّد يرى العناوين التي تتصل بها ولا يتغير عنوان IP
+- **ليس ضمانًا**: أساليب الحجب تختلف وتتغير، وقد لا يعمل في ظل رقابة مشددة
+- الحجب حسب عنوان IP أو خنق الاستضافة الأجنبية يتطلب خادمًا. اتصالات REALITY لا تُجزَّأ لأنه يخفي مصافحته بنفسه
+
+---
+
+## المزايا
+
+- **Kill Switch** (داخل التطبيق مع إرشاد لإعداد النظام «دائم التشغيل») وحماية من تسرب IPv6
+- **النفق المقسّم**: التطبيقات المختارة فقط عبر VPN، أو الكل عدا المختارة
+- **اتصال تلقائي** وإعادة اتصال عند تغيّر الشبكة
+- **نفق مزدوج** (متعدد القفزات)
+- استيراد الخوادم برابط أو QR، اشتراكات تتحدث تلقائيًا، نسخ احتياطي مشفّر
+- إحصاءات ورسم بياني وخريطة للحركة؛ سجلات الأنوية
+- **الأدوات**: تدقيق DNS، اختبار التسرب، فاحص الحزم، تتبع المسار، فاحص TLS، فحص البصمة، ماسح المنافذ، طرفية
+- **تقرير مشكلة** يخفي المفاتيح وUUID وكلمات المرور وعناوين IP والنطاقات؛ **فحص الاتصال** يكشف الانقطاع قرب 16 كيلوبايت
+- مشاركة ملف APK المثبّت من الإعدادات
+- زر **الطوارئ**، تمويه الأيقونة (آلة حاسبة / ملاحظات)، تزييف GPS
+- واجهة Material 3: سمات فاتحة وداكنة وAMOLED، وMaterial You على أندرويد 12+
+- **6 لغات**: English وРусский وEspañol و中文 والعربية وFrançais
 
 ---
 
 ## البروتوكولات
 
-VLESS (REALITY / TLS / WSS / gRPC)، VMess، Trojan، Shadowsocks، WireGuard، AmneziaWG، Hysteria2، TUIC، Cloudflare WARP.
+VLESS (REALITY / TLS / WS / gRPC) وVMess وTrojan وShadowsocks وWireGuard وAmneziaWG وHysteria2 وTUIC وCloudflare WARP.
 
-الاستيراد عبر `vless://` `vmess://` `ss://` `trojan://` `wireguard://` `hysteria2://` `tuic://`، بالإضافة إلى إعدادات INI لـ WireGuard/AmneziaWG وإعدادات Amnezia JSON.
-
----
-
-## الميزات
-
-- **Black Wall — محرّك مضاد لـ DPI:** تجزئة TLS ClientHello، تمويه SNI، حركة ضوضاء؛ يعمل حتى **بدون خادم** (وضع FREEDOM)
-- **واجهة Material 3 «Live Wire»:** لوحة كهرمانية دافئة، سمات فاتحة / داكنة / AMOLED + ألوان Material You الديناميكية (Android 12+)
-- **DNS-over-HTTPS** — DNS مشفّر بدون نفق
-- **قاطع الاتصال** (داخل التطبيق + إرشاد Always-on للنظام) وحماية من تسرّب IPv6
-- **النفق المُقسّم** مع اختيار لكل تطبيق
-- **الاتصال التلقائي** عند التشغيل / تغيّر الشبكة، وإعادة اتصال سلسة عند التبديل بين Wi-Fi وبيانات الجوال
-- **النفق المزدوج** (متعدّد القفزات) لإخفاء عنوان IP الحقيقي عن خادم الخروج
-- استيراد الخوادم عبر URI، اشتراكات ذات تحديث تلقائي، نسخ احتياطي مشفّر
-- إحصاءات حركة البيانات في الوقت الفعلي، رسم وخريطة؛ سجلات النواة داخل التطبيق
-- **مركز الأدوات:** تدقيق DNS، اختبار التسرّب، فاحص الحزم، متتبّع المسار، فاحص TLS، فحص البصمة، ماسح المنافذ، طرفية مدمجة، كشف الـ root/المحاكي
-- **الخصوصية:** 🆘 Panic (قطع فوري + مسح السجلات)، 🎭 تمويه الأيقونة (آلة حاسبة / ملاحظات)، تزييف GPS
-- **6 لغات:** English، Русский، Español، 中文، العربية، Français
+الاستيراد من روابط `vless://` `vmess://` `ss://` `trojan://` `wireguard://` `hysteria2://` `tuic://` وإعدادات WireGuard/AmneziaWG INI وAmnezia JSON ورموز QR وروابط الاشتراك.
 
 ---
 
-## البدء السريع
+## الأنوية
 
-**المتطلبات:** JDK 17+، Android SDK (API 34)، ADB
+| النواة | المكتبة الأصلية | الوظيفة |
+|---|---|---|
+| **Xray-core** 26.3.27 | `libxray_core.so` | VLESS / VMess / Trojan / Shadowsocks / WireGuard |
+| **sing-box** 1.13.12 | `libsingbox.so` | Hysteria2 / TUIC / وسائل نقل حديثة |
+| **AmneziaWG** 0.2.18 | `libamneziawg.so` | تمويه AmneziaWG (Jc / S1-S4 / H1-H4 / I1-I5) |
+| **Hysteria2** | `libhysteria2.so` | بروتوكول Hysteria2 عبر QUIC |
+| **hev-socks5-tunnel** 2.20.0 | `libhev-socks5-tunnel.so` | جسر بين نفق أندرويد والأنوية، مبني من المصدر |
+| **Cloudflare WARP** | (WireGuard) | تسجيل واتصال WARP |
+
+---
+
+## التنزيل والتثبيت
+
+نزّل `ChimeraWire-<الإصدار>-arm64-v8a.apk` من [**Releases**](https://github.com/voksed/ChimeraWire/releases/latest). يتطلب أندرويد 8 أو أحدث على جهاز **ARM بـ64 بت**؛ لا توجد نسخة x86 أو 32 بت. يفحص التطبيق التحديثات عند التشغيل ويمكنه تثبيتها.
+
+---
+
+## البناء من المصدر
+
+المتطلبات: JDK 17 وAndroid SDK ‏(API 34). تُقرأ بيانات التوقيع من `keystore.properties` (غير مرفوع إلى git) أو من متغيرات البيئة، وليست في المستودع.
 
 ```powershell
 cd android
-.\gradlew.bat assembleRelease --no-daemon
+.\gradlew.bat testDebugUnitTest assembleRelease
 ```
 
-مخرجات APK الموقّع: `android/app/build/outputs/apk/release/` ‏(arm64-v8a).
-
-تُقرأ أسرار التوقيع من `keystore.properties` (المُتجاهَل في git) أو من متغيّرات البيئة — لا كلمات مرور في المستودع.
+يظهر الملف في `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk`. مع كل دفعة تُشغَّل الاختبارات ويُبنى APK وتُفحص الأنوية (ملف CI موقّع بمفتاح مؤقت). الإصدارات وSHA-256 وطريقة بناء المكتبات في [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ---
 
-## الترخيص
+## الرخصة
 
-GPLv3. انظر [LICENSE](LICENSE).
+GPLv3، انظر [LICENSE](LICENSE). الأنوية المضمّنة ورخصها: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+---
 
 ## الخصوصية
 
-لا تحليلات، لا خوادم، لا حسابات. التفاصيل في [PRIVACY.md](PRIVACY.md).
+بلا تحليلات ولا حسابات ولا خوادم خاصة بنا. ما يتصل به التطبيق من تلقاء نفسه مذكور في [سياسة الخصوصية](PRIVACY.ar.md)؛ انظر أيضًا [سياسة الأمان](SECURITY.md).

@@ -1,6 +1,6 @@
 # Privacy Policy — ChimeraWire
 
-**Last updated:** July 2026
+**Last updated:** December 2026
 
 ---
 
@@ -38,6 +38,7 @@ The app saves data **only on your device** via Android SharedPreferences and int
 | Settings (Kill Switch, fragmentation, noise, etc.) | SharedPreferences | App preferences |
 | Core logs (optional) | Internal storage | Debugging — removed when the app is uninstalled |
 | Encrypted server backup (optional) | File you choose | AES-256, protected by your password |
+| Block-test log and learned bypass settings | Internal storage | Repeating what works on your network; the log can be cleared |
 
 This data **never leaves your device** and is not accessible to us under any circumstances.
 
@@ -46,6 +47,21 @@ This data **never leaves your device** and is not accessible to us under any cir
 ## Subscriptions (Subscription URL)
 
 If you add a subscription URL, the app periodically contacts that address to fetch an up-to-date server list. This request goes **directly** from your device to the subscription server — we are not a middleman and see neither the request nor the response. How that subscription server handles data is the responsibility of its provider, not ours.
+
+---
+
+## Requests the app makes on its own
+
+The services below receive your IP address like any website would. We receive nothing.
+
+- **On start:** GitHub Releases (`api.github.com`) to check for an update.
+- **Block test**, when you start it: the sites on your list, and DNS over HTTPS to `1.1.1.1`.
+- **Bypass and DNS:** the DNS servers you chose (AdGuard when its option is on); DNS over HTTPS to `1.1.1.1` and `8.8.8.8` when forged answers are detected.
+- **"Why does it not connect?"**, when you run it: `1.1.1.1`, `dns.google`, your own server and, while connected, `speed.cloudflare.com`.
+- **Noise mode / Black Wall Wraith**, if enabled: periodic requests to popular sites such as Bing, Cloudflare and Google static hosts.
+- **Tools and extras**, only when used: leak test (`api.ipify.org`, `ipapi.co`), fingerprint check and debug screen (`ip-api.com`, over unencrypted HTTP), traffic map (`ipwho.is`), GPS spoofing map and search (OpenStreetMap, Google), WARP registration (Cloudflare), connectivity checks (`connectivitycheck.gstatic.com`).
+
+A problem report is built on the device, with keys, passwords, IPs and domains masked, and leaves it only if you copy or share it yourself.
 
 ---
 
@@ -63,6 +79,9 @@ The app requests the following permissions:
 |---|---|
 | `BIND_VPN_SERVICE` | Building the VPN tunnel via the Android VpnService API |
 | `INTERNET` | Connecting to the VPN server and downloading subscriptions |
+| `CAMERA` *(optional)* | Scanning QR codes with server configs |
+| `QUERY_ALL_PACKAGES` | Listing apps for split tunneling and the firewall |
+| `REQUEST_INSTALL_PACKAGES` | Installing app updates you accept |
 | `FOREGROUND_SERVICE` | Keeping the VPN running in the background while the screen is off |
 | `RECEIVE_BOOT_COMPLETED` | Auto-connect at device boot (if enabled) |
 | `ACCESS_FINE_LOCATION` *(optional)* | Only for the GPS spoofing feature (GeoSpoof) — requested separately |

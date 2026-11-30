@@ -1,6 +1,6 @@
 # Política de privacidad — ChimeraWire
 
-**Última actualización:** julio de 2026
+**Última actualización:** diciembre de 2026
 
 ---
 
@@ -38,6 +38,7 @@ La app guarda datos **solo en tu dispositivo** mediante Android SharedPreference
 | Ajustes (Kill Switch, fragmentación, ruido, etc.) | SharedPreferences | Preferencias de la app |
 | Registros del núcleo (opcional) | Almacenamiento interno | Depuración — se eliminan al desinstalar la app |
 | Copia cifrada de servidores (opcional) | Archivo que elijas | AES-256, protegido por tu contraseña |
+| Registro de la prueba de bloqueos y ajustes aprendidos | Almacenamiento interno | Repetir lo que funciona en tu red; el registro se puede borrar |
 
 Estos datos **nunca salen de tu dispositivo** y no nos resultan accesibles en ninguna circunstancia.
 
@@ -46,6 +47,21 @@ Estos datos **nunca salen de tu dispositivo** y no nos resultan accesibles en ni
 ## Suscripciones (Subscription URL)
 
 Si añades una URL de suscripción, la app contacta periódicamente esa dirección para obtener una lista de servidores actualizada. Esta solicitud va **directamente** de tu dispositivo al servidor de suscripción — no somos intermediarios y no vemos ni la solicitud ni la respuesta. Cómo trata los datos ese servidor de suscripción es responsabilidad de su proveedor, no nuestra.
+
+---
+
+## Peticiones que la app hace por sí misma
+
+Estos servicios reciben tu dirección IP como cualquier sitio web. Nosotros no recibimos nada.
+
+- **Al iniciar:** GitHub Releases (`api.github.com`) para buscar actualizaciones.
+- **Prueba de bloqueos**, cuando la inicias: los sitios de tu lista y DNS sobre HTTPS a `1.1.1.1`.
+- **Rodeo y DNS:** los servidores DNS que elijas (AdGuard si está activado); DNS sobre HTTPS a `1.1.1.1` y `8.8.8.8` si se detectan respuestas falsificadas.
+- **«¿Por qué no conecta?»**, cuando la ejecutas: `1.1.1.1`, `dns.google`, tu servidor y, si estás conectado, `speed.cloudflare.com`.
+- **Modo ruido / Black Wall Wraith**, si está activado: peticiones periódicas a sitios populares (Bing, Cloudflare, estáticos de Google).
+- **Herramientas y extras**, solo al usarlos: prueba de fugas (`api.ipify.org`, `ipapi.co`), huella y pantalla de depuración (`ip-api.com`, por HTTP sin cifrar), mapa de tráfico (`ipwho.is`), mapa y búsqueda del falseo de GPS (OpenStreetMap, Google), registro WARP (Cloudflare), comprobaciones de conectividad (`connectivitycheck.gstatic.com`).
+
+El informe de problemas se crea en el dispositivo, con claves, contraseñas, IP y dominios ocultos, y solo sale si tú lo copias o compartes.
 
 ---
 
@@ -63,6 +79,9 @@ La app solicita los siguientes permisos:
 |---|---|
 | `BIND_VPN_SERVICE` | Crear el túnel VPN mediante la API VpnService de Android |
 | `INTERNET` | Conectar al servidor VPN y descargar suscripciones |
+| `CAMERA` *(opcional)* | Escanear códigos QR con configuraciones |
+| `QUERY_ALL_PACKAGES` | Listar apps para el túnel dividido y el cortafuegos |
+| `REQUEST_INSTALL_PACKAGES` | Instalar las actualizaciones que aceptes |
 | `FOREGROUND_SERVICE` | Mantener la VPN en segundo plano con la pantalla apagada |
 | `RECEIVE_BOOT_COMPLETED` | Conexión automática al arrancar el dispositivo (si está activada) |
 | `ACCESS_FINE_LOCATION` *(opcional)* | Solo para la función de falseo de GPS (GeoSpoof) — se solicita aparte |

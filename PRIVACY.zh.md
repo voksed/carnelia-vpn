@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) · [Русский](PRIVACY.ru.md) · [Español](PRIVACY.es.md) · **中文** · [العربية](PRIVACY.ar.md) · [Français](PRIVACY.fr.md)
 
-**最后更新：** 2026 年 7 月
+**最后更新：** 2026 年 12 月
 
 ---
 
@@ -40,6 +40,7 @@ ChimeraWire 不收集、不存储、不传输任何个人数据。
 | 设置（网络断路器、分片、噪声等） | SharedPreferences | 应用偏好 |
 | 核心日志（可选） | 内部存储 | 调试 — 卸载应用时删除 |
 | 加密的服务器备份（可选） | 你选择的文件 | AES-256，由你的密码保护 |
+| 封锁检测日志和已学到的绕过设置 | 内部存储 | 复用在你网络上有效的方案；日志可清除 |
 
 这些数据**绝不离开你的设备**，在任何情况下我们都无法访问。
 
@@ -48,6 +49,21 @@ ChimeraWire 不收集、不存储、不传输任何个人数据。
 ## 订阅（Subscription URL）
 
 如果你添加了订阅 URL，应用会定期访问该地址以获取最新的服务器列表。此请求**直接**从你的设备发往订阅服务器 — 我们不是中间人，既看不到请求也看不到响应。该订阅服务器如何处理数据由其提供者负责，与我们无关。
+
+---
+
+## 应用自行发起的请求
+
+下列服务会像任何网站一样看到你的 IP 地址。我们什么也收不到。
+
+- **启动时：** GitHub Releases（`api.github.com`）检查更新。
+- **封锁检测**（由你启动）：你列表中的网站，以及发往 `1.1.1.1` 的 DNS over HTTPS。
+- **绕过与 DNS：** 你选择的 DNS 服务器（开启时为 AdGuard）；检测到伪造应答时向 `1.1.1.1` 和 `8.8.8.8` 使用 DNS over HTTPS。
+- **「为什么连不上？」**（由你运行）：`1.1.1.1`、`dns.google`、你的服务器，已连接时还有 `speed.cloudflare.com`。
+- **噪声模式 / Black Wall Wraith**（若开启）：定期访问热门网站（Bing、Cloudflare、Google 静态资源）。
+- **工具与附加功能**（仅使用时）：泄漏测试（`api.ipify.org`、`ipapi.co`）、指纹检测与调试页面（`ip-api.com`，未加密的 HTTP）、流量地图（`ipwho.is`）、GPS 伪装的地图与搜索（OpenStreetMap、Google）、WARP 注册（Cloudflare）、连通性检查（`connectivitycheck.gstatic.com`）。
+
+问题报告在设备上生成，密钥、密码、IP 和域名已遮盖，只有你自己复制或分享时才会离开设备。
 
 ---
 
@@ -65,6 +81,9 @@ ChimeraWire 使用你选择的协议（VLESS、VMess、Trojan、Hysteria2、Wire
 |---|---|
 | `BIND_VPN_SERVICE` | 通过 Android VpnService API 建立 VPN 隧道 |
 | `INTERNET` | 连接 VPN 服务器并下载订阅 |
+| `CAMERA`（可选） | 扫描含服务器配置的二维码 |
+| `QUERY_ALL_PACKAGES` | 为分应用代理和防火墙列出应用 |
+| `REQUEST_INSTALL_PACKAGES` | 安装你同意的应用更新 |
 | `FOREGROUND_SERVICE` | 在屏幕关闭时让 VPN 在后台运行 |
 | `RECEIVE_BOOT_COMPLETED` | 设备开机时自动连接（若已启用） |
 | `ACCESS_FINE_LOCATION` *（可选）* | 仅用于 GPS 伪装功能（GeoSpoof）— 单独请求 |
