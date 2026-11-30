@@ -582,8 +582,6 @@ Last Error: %5$s
     <string name="xbw_stop">Stop</string>
     <string name="xbw_start_serverless">Start without a server</string>
     <string name="xbw_direct_desc">Direct connection with TLS fragmentation — DPI bypass without a VPN server.</string>
-    <string name="xbw_how_it_works">How it works</string>
-    <string name="xbw_how_details">Ghost — bypasses basic DPI filtering by splitting the TLS handshake and replacing the SNI with a trusted CDN domain.\n\nPhantom — adds a random browser fingerprint (uTLS), protecting against signature analysis.\n\nWraith — maximum masking: noise HTTPS requests make the traffic indistinguishable from a regular browser.</string>
     <string name="xbw_settings_apply_note">Settings apply on the next VPN connection.</string>
     <string name="xbwe_off_desc">Normal mode</string>
     <string name="xbwe_ghost_desc">TLS fragmentation + SNI masking</string>
@@ -955,4 +953,6 @@ Last Error: %5$s
     <string name="pl_clear">Clear log</string>
     <string name="pl_empty">No test has been run yet</string>
     <string name="pl_copied">Log copied</string>
+    <string name="bw_about_title">About the Black Wall core</string>
+    <string name="bw_about_body">Black Wall is a built-in way around blocking by site name (DPI) that runs on the phone itself, without a VPN server.\n\nHow it works\n• The provider reads the site name (SNI) in the first packet of a TLS connection and cuts what is banned. Black Wall changes how that packet is sent so the filter does not recognise it, while the site still receives it whole.\n• The block test checks DNS, TCP and TLS to your sites, tries several techniques (small fragments, splitting the TLS record, an urgent byte, a packet sent out of order) and keeps the one with which a real page loads.\n• If the system DNS forges answers, lookups go over DNS over HTTPS.\n\nModes\n• Without a server: all traffic goes out directly with the chosen technique.\n• Hybrid: only the sites on your list go this way, the rest uses the VPN server.\n• On top of a VPN server: fragmentation is applied to the connection to the server (except REALITY, which disguises its own handshake). Hybrid mode also works over the VPN as an extra bypass.\n\nWhat it does not do\nBlack Wall gets around blocks but is not privacy: the provider still sees which addresses you connect to, and your IP does not change. Use a VPN server to hide them. If a block is by IP address, or a foreign hosting provider cuts connections, a server is needed.\n\nNot a 100% solution\nBlocking methods change and differ between providers. Black Wall may not work, or may stop working, under heavy censorship, and a technique that works today can fail tomorrow. Treat it as a way to try, not a guarantee.</string>
 </resources>

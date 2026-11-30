@@ -582,8 +582,6 @@ Android：%2$s
     <string name="xbw_stop">停止</string>
     <string name="xbw_start_serverless">无服务器启动</string>
     <string name="xbw_direct_desc">采用 TLS 分片的直连——无需 VPN 服务器即可绕过 DPI。</string>
-    <string name="xbw_how_it_works">工作原理</string>
-    <string name="xbw_how_details">Ghost——通过拆分 TLS 握手并将 SNI 替换为受信任的 CDN 域名来绕过基础 DPI 过滤。\n\nPhantom——添加随机浏览器指纹（uTLS），防止特征分析。\n\nWraith——最大化伪装：噪声 HTTPS 请求使流量与普通浏览器无异。</string>
     <string name="xbw_settings_apply_note">设置将在下次 VPN 连接时生效。</string>
     <string name="xbwe_off_desc">常规模式</string>
     <string name="xbwe_ghost_desc">TLS 分片 + SNI 伪装</string>
@@ -955,4 +953,6 @@ Android：%2$s
     <string name="pl_clear">清除日志</string>
     <string name="pl_empty">尚未运行检测</string>
     <string name="pl_copied">日志已复制</string>
+    <string name="bw_about_title">关于 Black Wall 内核</string>
+    <string name="bw_about_body">Black Wall 是内置的、针对按网站名称封锁（DPI）的绕过方案，直接在手机上运行，不需要 VPN 服务器。\n\n工作原理\n• 运营商会读取 TLS 连接第一个数据包里的网站名称（SNI），并切断被禁止的连接。Black Wall 改变这个数据包的发送方式，让过滤器认不出它，而网站仍能收到完整的数据。\n• 封锁检测会检查到你网站的 DNS、TCP 和 TLS，尝试多种手段（小分片、拆分 TLS 记录、紧急字节、乱序发送数据包），并保留能真正加载页面的那一种。\n• 如果系统 DNS 返回伪造结果，查询会改走 DNS over HTTPS。\n\n模式\n• 无服务器：所有流量用选定手段直接发出。\n• 混合：只有名单内的网站这样走，其余通过 VPN 服务器。\n• 叠加在 VPN 服务器之上：分片应用于到服务器的连接（REALITY 除外，它自己伪装握手）。混合模式也可在 VPN 之上作为额外的绕过手段。\n\n它不能做什么\nBlack Wall 能绕过封锁，但不提供隐私：运营商仍能看到你连接了哪些地址，你的 IP 也不会改变。要隐藏这些请使用 VPN 服务器。如果封锁是按 IP 地址进行的，或境外托管商切断连接，就必须使用服务器。\n\n并非百分之百有效\n封锁方式会变化，且各运营商不同。在严格审查下，Black Wall 可能无法工作或失效，今天有效的手段明天可能就不行。请把它当作一种尝试，而不是保证。</string>
 </resources>

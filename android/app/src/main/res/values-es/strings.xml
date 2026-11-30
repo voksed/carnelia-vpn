@@ -582,8 +582,6 @@ Región: %4$s
     <string name="xbw_stop">Detener</string>
     <string name="xbw_start_serverless">Iniciar sin servidor</string>
     <string name="xbw_direct_desc">Conexión directa con fragmentación de TLS: evasión de DPI sin servidor VPN.</string>
-    <string name="xbw_how_it_works">Cómo funciona</string>
-    <string name="xbw_how_details">Ghost: evita el filtrado DPI básico dividiendo el handshake de TLS y reemplazando el SNI por un dominio CDN de confianza.\n\nPhantom: añade una huella de navegador aleatoria (uTLS) y protege contra el análisis de firmas.\n\nWraith: enmascaramiento máximo; las solicitudes HTTPS de ruido hacen que el tráfico sea indistinguible del de un navegador normal.</string>
     <string name="xbw_settings_apply_note">Los ajustes se aplican en la próxima conexión VPN.</string>
     <string name="xbwe_off_desc">Modo normal</string>
     <string name="xbwe_ghost_desc">Fragmentación TLS + enmascaramiento de SNI</string>
@@ -955,4 +953,6 @@ Región: %4$s
     <string name="pl_clear">Borrar registro</string>
     <string name="pl_empty">Aún no se ha ejecutado ninguna prueba</string>
     <string name="pl_copied">Registro copiado</string>
+    <string name="bw_about_title">Sobre el núcleo de Black Wall</string>
+    <string name="bw_about_body">Black Wall es una forma integrada de sortear el bloqueo por nombre de sitio (DPI) que funciona en el propio teléfono, sin servidor VPN.\n\nCómo funciona\n• El proveedor lee el nombre del sitio (SNI) en el primer paquete de la conexión TLS y corta lo prohibido. Black Wall cambia cómo se envía ese paquete para que el filtro no lo reconozca y el sitio lo reciba entero.\n• La prueba de bloqueos comprueba DNS, TCP y TLS hacia tus sitios, prueba varias técnicas (fragmentos pequeños, dividir el registro TLS, un byte urgente, un paquete desordenado) y conserva la que carga una página real.\n• Si el DNS del sistema falsifica respuestas, las consultas van por DNS sobre HTTPS.\n\nModos\n• Sin servidor: todo el tráfico sale directo con la técnica elegida.\n• Híbrido: solo los sitios de tu lista van así, el resto usa el servidor VPN.\n• Sobre un servidor VPN: la fragmentación se aplica a la conexión con el servidor (salvo REALITY, que disfraza su propio saludo). El modo híbrido también funciona sobre la VPN como un rodeo adicional.\n\nLo que no hace\nBlack Wall sortea bloqueos pero no da privacidad: el proveedor sigue viendo a qué direcciones te conectas y tu IP no cambia. Para ocultarlas usa un servidor VPN. Si el bloqueo es por dirección IP, o un hosting extranjero corta las conexiones, hace falta un servidor.\n\nNo es una solución al 100 %\nLos métodos de bloqueo cambian y varían según el proveedor. Black Wall puede no funcionar, o dejar de hacerlo, bajo una censura fuerte, y una técnica que hoy funciona puede fallar mañana. Es algo que probar, no una garantía.</string>
 </resources>

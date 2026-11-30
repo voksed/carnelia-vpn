@@ -582,8 +582,6 @@ Dernière erreur : %5$s
     <string name="xbw_stop">Arrêter</string>
     <string name="xbw_start_serverless">Démarrer sans serveur</string>
     <string name="xbw_direct_desc">Connexion directe avec fragmentation TLS — contournement du DPI sans serveur VPN.</string>
-    <string name="xbw_how_it_works">Comment ça marche</string>
-    <string name="xbw_how_details">Ghost — contourne le filtrage DPI de base en fractionnant la poignée de main TLS et en remplaçant le SNI par un domaine CDN de confiance.\n\nPhantom — ajoute une empreinte de navigateur aléatoire (uTLS) et protège contre l\'analyse de signatures.\n\nWraith — masquage maximal : des requêtes HTTPS de bruit rendent le trafic indiscernable d\'un navigateur ordinaire.</string>
     <string name="xbw_settings_apply_note">Les paramètres s\'appliquent à la prochaine connexion VPN.</string>
     <string name="xbwe_off_desc">Mode normal</string>
     <string name="xbwe_ghost_desc">Fragmentation TLS + masquage du SNI</string>
@@ -955,4 +953,6 @@ Dernière erreur : %5$s
     <string name="pl_clear">Effacer le journal</string>
     <string name="pl_empty">Aucun test n\'a encore été lancé</string>
     <string name="pl_copied">Journal copié</string>
+    <string name="bw_about_title">À propos du noyau Black Wall</string>
+    <string name="bw_about_body">Black Wall est un moyen intégré de contourner le blocage par nom de site (DPI), qui fonctionne sur le téléphone lui-même, sans serveur VPN.\n\nFonctionnement\n• Le fournisseur lit le nom du site (SNI) dans le premier paquet de la connexion TLS et coupe ce qui est interdit. Black Wall change la façon d\'envoyer ce paquet pour que le filtre ne le reconnaisse pas, tandis que le site le reçoit entier.\n• Le test de blocage vérifie DNS, TCP et TLS vers vos sites, essaie plusieurs techniques (petits fragments, scission de l\'enregistrement TLS, octet urgent, paquet dans le désordre) et garde celle avec laquelle une vraie page se charge.\n• Si le DNS du système falsifie les réponses, les requêtes passent par DNS sur HTTPS.\n\nModes\n• Sans serveur : tout le trafic sort directement avec la technique choisie.\n• Hybride : seuls les sites de votre liste passent ainsi, le reste utilise le serveur VPN.\n• Par-dessus un serveur VPN : la fragmentation s\'applique à la connexion au serveur (sauf REALITY, qui masque lui-même sa poignée de main). Le mode hybride fonctionne aussi par-dessus le VPN comme contournement supplémentaire.\n\nCe qu\'il ne fait pas\nBlack Wall contourne les blocages mais n\'apporte pas de confidentialité : le fournisseur voit toujours à quelles adresses vous vous connectez et votre IP ne change pas. Pour les masquer, utilisez un serveur VPN. Si le blocage porte sur l\'adresse IP, ou si un hébergeur étranger coupe les connexions, un serveur est nécessaire.\n\nPas une solution à 100 %\nLes méthodes de blocage changent et diffèrent selon les fournisseurs. Black Wall peut ne pas fonctionner, ou cesser de fonctionner, sous une forte censure, et une technique qui marche aujourd\'hui peut échouer demain. C\'est un moyen à essayer, pas une garantie.</string>
 </resources>
