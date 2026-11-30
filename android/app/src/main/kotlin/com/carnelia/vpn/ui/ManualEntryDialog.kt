@@ -58,7 +58,7 @@ fun ManualEntryDialog(
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color(0xFF0088CC),
-                            unfocusedBorderColor = Color.Gray,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         ),
@@ -97,7 +97,7 @@ fun ManualEntryDialog(
                     }
                 } else {
                     // Phase 2: Edit & Save
-                    Text("Type: ${parsedConfig!!.protocol}", color = Color.Gray)
+                    Text("Type: ${parsedConfig!!.protocol}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     OutlinedTextField(
@@ -131,7 +131,7 @@ fun ManualEntryDialog(
                         Button(
                             onClick = { parsedConfig = null },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF444444))
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)
                         ) {
                             Text(stringResource(R.string.manual_entry_back))
                         }

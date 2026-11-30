@@ -141,7 +141,7 @@ fun FingerprintCheckScreen(onBack: () -> Unit) {
                 },
                 actions = {
                     IconButton(onClick = { runCheck() }, enabled = !isLoading) {
-                        Icon(Icons.Default.Refresh, null, tint = if (isLoading) Color.Gray else MaterialTheme.colorScheme.tertiary)
+                        Icon(Icons.Default.Refresh, null, tint = if (isLoading) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)

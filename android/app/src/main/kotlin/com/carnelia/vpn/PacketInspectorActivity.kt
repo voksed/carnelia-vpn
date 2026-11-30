@@ -142,7 +142,7 @@ fun PacketInspectorScreen(onBack: () -> Unit) {
                     ) {
                         Text(
                             AppLogger.getFormattedTime(entry.timestamp),
-                            color = Color(0xFF3A3A3A),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             fontSize = 9.sp,
                             fontFamily = FontFamily.Monospace
                         )

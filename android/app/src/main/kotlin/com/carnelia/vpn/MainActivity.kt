@@ -202,7 +202,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { lifecycle.removeObserver(observer) }
             }
 
-            ChimeraTheme(themeIndex = themeIndex) {
+            ChimeraTheme(themeIndex = themeIndex, constrainWidth = false) {
                 val currentTheme = AppTheme.entries.getOrElse(themeIndex) { AppTheme.DARK }
                 
                 ChimeraApp(

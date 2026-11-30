@@ -121,7 +121,7 @@ fun RouteTracerScreen(onBack: () -> Unit) {
                 OutlinedTextField(
                     value = targetHost,
                     onValueChange = { targetHost = it },
-                    label = { Text(stringResource(R.string.route_tracer_hint), color = Color.Gray) },
+                    label = { Text(stringResource(R.string.route_tracer_hint), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     enabled = !isRunning,
                     modifier = Modifier.weight(1f),
@@ -182,7 +182,7 @@ private fun HopRow(hop: TraceHop) {
         )
         Text(
             text = hop.ip ?: "* * *",
-            color = if (hop.ip != null) MaterialTheme.colorScheme.onBackground else Color(0xFF3A3A3A),
+            color = if (hop.ip != null) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             fontSize = 13.sp,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.weight(1f)

@@ -1,6 +1,13 @@
 package com.carnelia.vpn.ui.theme
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -197,6 +204,7 @@ private val ChimeraShapes = Shapes(
 @Composable
 fun ChimeraTheme(
     themeIndex: Int? = null,
+    constrainWidth: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -226,7 +234,22 @@ fun ChimeraTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        shapes = ChimeraShapes,
-        content = content
-    )
+        shapes = ChimeraShapes
+    ) {
+        if (constrainWidth) {
+            // Wide screens (tablets, foldables, landscape): keep forms and lists at a readable width,
+            // centred, with the themed background filling the margins.
+            Box(
+                modifier = Modifier.fillMaxSize().background(colorScheme.background),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Box(modifier = Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH)) { content() }
+            }
+        } else {
+            content()
+        }
+    }
 }
+
+/** Widest a standard screen's content gets before it is centred. */
+private val MAX_CONTENT_WIDTH = 720.dp

@@ -75,7 +75,7 @@ fun LeakTestScreen(onBack: () -> Unit) {
                 },
                 actions = {
                     IconButton(onClick = { runTest() }, enabled = !isLoading) {
-                        Icon(Icons.Default.Refresh, null, tint = if (isLoading) Color.Gray else Color(0xFFFF1744))
+                        Icon(Icons.Default.Refresh, null, tint = if (isLoading) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFFF1744))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -95,13 +95,13 @@ fun LeakTestScreen(onBack: () -> Unit) {
                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         CircularProgressIndicator(color = Color(0xFFFF1744))
-                        Text(stringResource(R.string.leak_test_checking), color = Color.Gray, fontSize = 14.sp)
+                        Text(stringResource(R.string.leak_test_checking), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                 }
             } else {
                 val r = result
                 if (r == null) {
-                    Text(stringResource(R.string.leak_test_no_data), color = Color.Gray)
+                    Text(stringResource(R.string.leak_test_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     // Overall status card
                     Card(
@@ -139,7 +139,7 @@ fun LeakTestScreen(onBack: () -> Unit) {
                                 )
                                 Text(
                                     if (vpnConnected) stringResource(R.string.leak_test_protected_desc) else stringResource(R.string.leak_test_not_connected_desc),
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 13.sp
                                 )
                             }
@@ -207,7 +207,7 @@ private fun LeakInfoCard(title: String, value: String, subtitle: String, isOk: B
                         CircleShape
                     )
                 )
-                Text(title, color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
             Text(value, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             if (subtitle.isNotBlank()) {

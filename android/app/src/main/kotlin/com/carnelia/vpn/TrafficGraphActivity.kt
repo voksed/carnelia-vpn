@@ -111,7 +111,7 @@ fun TrafficGraphScreen(onBack: () -> Unit) {
 
             Text(
                 stringResource(R.string.traffic_graph_legend),
-                color = Color(0xFF3A3A3A),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 fontSize = 11.sp
             )
 

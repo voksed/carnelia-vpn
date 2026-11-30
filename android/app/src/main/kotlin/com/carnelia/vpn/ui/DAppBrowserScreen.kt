@@ -59,7 +59,7 @@ fun DAppBrowserScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF1A1A2E))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -105,7 +105,7 @@ fun DAppBrowserScreen(
                     progress = { progress / 100f },
                     modifier = Modifier.fillMaxWidth().height(2.dp),
                     color = Color(0xFF0098EA),
-                    trackColor = Color(0xFF1A1A2E)
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             }
 

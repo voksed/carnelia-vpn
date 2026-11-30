@@ -204,7 +204,7 @@ private fun RoomScreen(config: VpnServerConfig, onBack: () -> Unit) {
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text(stringResource(R.string.xchat_message_placeholder), color = Color.Gray) },
+                    placeholder = { Text(stringResource(R.string.xchat_message_placeholder), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = MaterialTheme.colorScheme.onBackground,

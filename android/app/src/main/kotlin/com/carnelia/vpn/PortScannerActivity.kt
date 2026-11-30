@@ -122,7 +122,7 @@ fun PortScannerScreen(onBack: () -> Unit) {
             OutlinedTextField(
                 value = targetHost,
                 onValueChange = { targetHost = it },
-                label = { Text(stringResource(R.string.xps_host_or_ip), color = Color.Gray) },
+                label = { Text(stringResource(R.string.xps_host_or_ip), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 singleLine = true,
                 enabled = !isScanning,
                 modifier = Modifier.fillMaxWidth(),
@@ -153,7 +153,7 @@ fun PortScannerScreen(onBack: () -> Unit) {
                 OutlinedTextField(
                     value = customRange,
                     onValueChange = { customRange = it },
-                    label = { Text(stringResource(R.string.xps_range_example), color = Color.Gray) },
+                    label = { Text(stringResource(R.string.xps_range_example), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     enabled = !isScanning,
                     modifier = Modifier.fillMaxWidth(),
@@ -173,9 +173,9 @@ fun PortScannerScreen(onBack: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
             ) {
                 if (isScanning) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onTertiary)
                 } else {
-                    Text(stringResource(R.string.xps_scan), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.xps_scan), color = MaterialTheme.colorScheme.onTertiary, fontWeight = FontWeight.Bold)
                 }
             }
 

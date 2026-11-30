@@ -30,7 +30,9 @@ class EasterEggActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            SpaceDodgerGame()
+            com.carnelia.vpn.ui.theme.ChimeraTheme {
+                SpaceDodgerGame()
+            }
         }
     }
 }

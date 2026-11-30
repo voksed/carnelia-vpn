@@ -141,7 +141,7 @@ fun TlsInspectorScreen(onBack: () -> Unit) {
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it },
-                    label = { Text(stringResource(R.string.tls_host_label), color = Color.Gray) },
+                    label = { Text(stringResource(R.string.tls_host_label), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     modifier = Modifier.weight(3f),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -154,7 +154,7 @@ fun TlsInspectorScreen(onBack: () -> Unit) {
                 OutlinedTextField(
                     value = port,
                     onValueChange = { port = it },
-                    label = { Text(stringResource(R.string.tls_port_label), color = Color.Gray) },
+                    label = { Text(stringResource(R.string.tls_port_label), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -176,11 +176,11 @@ fun TlsInspectorScreen(onBack: () -> Unit) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onTertiary
                     )
                     Spacer(Modifier.width(8.dp))
                 }
-                Text(stringResource(R.string.tls_inspect_btn), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.tls_inspect_btn), color = MaterialTheme.colorScheme.onTertiary, fontWeight = FontWeight.Bold)
             }
 
             error?.let {
