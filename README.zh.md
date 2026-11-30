@@ -71,7 +71,7 @@ cd android
 .\gradlew.bat assembleRelease --no-daemon
 ```
 
-已签名 APK 输出路径：`android/app/build/outputs/apk/release/`（arm64-v8a + x86_64）。
+已签名 APK 输出路径：`android/app/build/outputs/apk/release/`（arm64-v8a）。
 
 签名密钥从 `keystore.properties`（已被 git 忽略）或环境变量读取——仓库中不包含任何密码。
 

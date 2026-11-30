@@ -66,8 +66,10 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "x86_64")
-            isUniversalApk = true
+            // Every native core ships for arm64-v8a only; an x86_64 or universal APK would
+            // install but could not bring up a VPN, so neither is built.
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 

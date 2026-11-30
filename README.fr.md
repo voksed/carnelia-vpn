@@ -71,7 +71,7 @@ cd android
 .\gradlew.bat assembleRelease --no-daemon
 ```
 
-APK signé en sortie : `android/app/build/outputs/apk/release/` (arm64-v8a + x86_64).
+APK signé en sortie : `android/app/build/outputs/apk/release/` (arm64-v8a).
 
 Les secrets de signature sont lus depuis `keystore.properties` (ignoré par git) ou des variables d'environnement — aucun mot de passe dans le dépôt.
 

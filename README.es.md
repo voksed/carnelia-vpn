@@ -71,7 +71,7 @@ cd android
 .\gradlew.bat assembleRelease --no-daemon
 ```
 
-APK firmado en: `android/app/build/outputs/apk/release/` (arm64-v8a + x86_64).
+APK firmado en: `android/app/build/outputs/apk/release/` (arm64-v8a).
 
 Los secretos de firma se leen de `keystore.properties` (ignorado por git) o de variables de entorno — no hay contraseñas en el repositorio.
 

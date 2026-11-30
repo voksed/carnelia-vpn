@@ -85,9 +85,9 @@ Signed APKs land in `android/app/build/outputs/apk/release/`:
 
 | APK | For |
 |---|---|
-| `app-arm64-v8a-release.apk` | modern phones (recommended) |
-| `app-universal-release.apk` | any device, every ABI in one file |
-| `app-x86_64-release.apk` | emulators / x86 devices |
+| `app-arm64-v8a-release.apk` | modern 64-bit ARM phones and tablets |
+
+Only `arm64-v8a` is built: every native core ships for that ABI only, so x86_64 and universal APKs would install but could not start a VPN.
 
 Signing secrets are read from `keystore.properties` (git-ignored) or environment variables — no passwords in the repo.
 

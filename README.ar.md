@@ -71,7 +71,7 @@ cd android
 .\gradlew.bat assembleRelease --no-daemon
 ```
 
-مخرجات APK الموقّع: `android/app/build/outputs/apk/release/` ‏(arm64-v8a + x86_64).
+مخرجات APK الموقّع: `android/app/build/outputs/apk/release/` ‏(arm64-v8a).
 
 تُقرأ أسرار التوقيع من `keystore.properties` (المُتجاهَل في git) أو من متغيّرات البيئة — لا كلمات مرور في المستودع.
 
